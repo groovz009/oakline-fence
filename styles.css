@@ -453,3 +453,77 @@ legend,.field label,.field-label{font-family:"Bricolage Grotesque",sans-serif;fo
  .plinth-card{transition:none}
 }
 @media(pointer:coarse){[data-parallax]{transform:none;will-change:auto}.plinth-card:hover{transform:none}}
+
+/* ===== Minimalist bento grids: break up oversized imagery ===== */
+:root{--bento-gap:18px}
+.rail,.gallery-grid,.area-grid,.review-grid{gap:var(--bento-gap)}
+.bento-note{background:var(--plinth);border-radius:0;padding:var(--s8);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:var(--s2);min-width:0}
+.bento-note-num{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(44px,4vw,64px);font-weight:400;line-height:1;color:var(--navy);letter-spacing:-.02em}
+.bento-note .cap-title,.bento-note .cap-meta{text-align:left;justify-content:flex-start;min-height:0}
+.bento-note .cap-title{font-size:11px;letter-spacing:1.2px}
+.bento-note .cap-meta{line-height:1.55;max-width:26ch}
+/* material rail: vinyl feature, chain-link wide base */
+.rail{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(190px,17vw,260px);grid-auto-flow:dense}
+.rail-tile{padding:0;min-width:0;grid-template-rows:minmax(0,1fr) auto auto}
+.rail-tile .plinth{margin-bottom:var(--s3);min-height:0;height:100%}
+.rail-tile .plinth img{aspect-ratio:auto;height:100%}
+.rail-tile.bento-feature{grid-column:span 2;grid-row:span 2;order:-1}
+.rail-tile:nth-child(4){grid-column:span 2}
+/* editorial craft bento: feature over note + detail */
+.bento-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(300px,32vw) clamp(170px,15vw,220px);gap:var(--bento-gap);overflow:visible}
+.bento-cell{overflow:hidden;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--plinth)}
+.bento-cell.bento-feature{grid-column:span 2}
+.bento-cell img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+.bento-cell figcaption{display:flex;align-items:baseline;gap:var(--s3);padding:var(--s3) var(--s4);background:var(--plinth)}
+.bento-cell .cap-title{font-size:11px;letter-spacing:1.2px;min-height:0}
+.bento-cell .cap-meta{margin-top:0;min-height:0}
+.bento-media .bento-note{height:100%}
+/* service areas: Raleigh feature, Cary wide, Wake + note */
+.area-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(190px,16vw,250px);grid-auto-flow:dense}
+.area-tile{min-width:0;grid-template-rows:minmax(0,1fr) auto auto}
+.area-tile .plinth{margin-bottom:var(--s3);min-height:0;height:100%}
+.area-tile .plinth img{aspect-ratio:auto;height:100%}
+.area-tile.bento-feature{grid-column:span 2;grid-row:span 2}
+.area-tile:nth-child(2){grid-column:span 2}
+/* gallery bento: feature, tall, wide base */
+.gallery-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(190px,17vw,260px);grid-auto-flow:dense;align-items:stretch}
+.tile{min-width:0;grid-template-rows:minmax(0,1fr) auto}
+.tile img{height:100%;aspect-ratio:auto;object-fit:cover}
+.tile:nth-child(1){grid-column:span 2;grid-row:span 2}
+.tile:nth-child(3){grid-row:span 2}
+.tile:nth-child(5),.tile:nth-child(6){grid-column:span 2}
+.gallery-grid.is-filtered{grid-auto-rows:auto}
+.gallery-grid.is-filtered .tile{grid-column:auto;grid-row:auto}
+.gallery-grid.is-filtered .tile img{height:auto;aspect-ratio:4/3}
+/* reviews bento: rating cell + varied quote cells */
+.review-grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.review{background:var(--plinth);border-top:0;border-radius:0;padding:var(--s8);min-width:0}
+.review-feature{grid-column:span 3}
+.review-feature .serif{font-size:clamp(22px,2vw,28px);line-height:1.5}
+.review:nth-child(3),.review:nth-child(4){grid-column:span 2}
+@media(hover:hover) and (pointer:fine){
+ .rail-tile:hover,.area-tile:hover{transform:none;background:transparent}
+ .rail-tile:hover img,.area-tile:hover img{transform:scale(1.03)}
+ .bento-cell:hover img{transform:translate3d(0,var(--py,0px),0) scale(1.14)}
+ .rail-tile img,.area-tile img{transition:transform .5s var(--ease-out)}
+}
+@media(max-width:1100px){
+ .rail,.gallery-grid,.area-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(200px,30vw,260px)}
+ .rail-tile:nth-child(4),.area-tile:nth-child(2),.tile:nth-child(5),.tile:nth-child(6){grid-column:span 2}
+ .tile:nth-child(3){grid-row:auto}
+ .review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .review-feature{grid-column:span 2}
+ .review:nth-child(4){grid-column:span 2}
+ .bento-media{grid-template-rows:minmax(280px,44vw) 190px}
+}
+@media(max-width:640px){
+ .rail,.gallery-grid,.area-grid,.review-grid,.bento-media{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
+ .rail-tile,.area-tile,.tile,.review,.review-feature,.bento-cell.bento-feature{grid-column:auto;grid-row:auto}
+ .rail-tile:nth-child(4),.area-tile:nth-child(2),.tile:nth-child(1),.tile:nth-child(5),.tile:nth-child(6),.review:nth-child(3),.review:nth-child(4){grid-column:auto;grid-row:auto}
+ .rail-tile .plinth img,.area-tile .plinth img,.tile img,.bento-cell img{height:auto;aspect-ratio:4/3}
+ .rail-tile.bento-feature .plinth img{aspect-ratio:1}
+ .bento-media{grid-template-rows:none}
+ .bento-note{padding:var(--s6)}
+ .review{padding:var(--s6)}
+}
+@media(prefers-reduced-motion:reduce){.rail-tile img,.area-tile img,.bento-cell img{transition:none}}

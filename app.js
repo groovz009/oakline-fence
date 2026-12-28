@@ -152,7 +152,7 @@ if (!reduceMotion.matches && "IntersectionObserver" in window) {
   }, { threshold: 0.1, rootMargin: "0px 0px -60px 0px" });
   $$(".reveal-target").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
   /* Staggered groups: siblings cascade, once */
-  [".rail-tile", ".plinth-card", ".area-tile", ".tile", ".review", ".cat-head", ".editorial-copy", ".editorial-media"].forEach((sel) => {
+  [".rail-tile", ".plinth-card", ".area-tile", ".tile", ".review", ".bento-note", ".cat-head", ".editorial-copy", ".editorial-media"].forEach((sel) => {
     $$(sel).forEach((el, i) => {
       el.style.setProperty("--rd", (i % 4) * 80 + "ms");
       el.classList.add("reveal"); io.observe(el);
