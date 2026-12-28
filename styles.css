@@ -350,3 +350,10 @@ fieldset.has-error legend,.field.has-error label{color:#b3261e}
 .site-header{position:fixed;top:0;left:0;right:0;background:#fff;color:var(--navy);box-shadow:0 1px 0 var(--mist)}
 .site-header .logo,.site-header .nav-links a,.site-header .nav-cta{color:var(--navy)}
 body{padding-top:72px}
+/* mega menu bigger, breathing room */
+.mega{width:min(1240px,94vw);grid-template-columns:1fr 1fr 1fr 300px;gap:56px;padding:56px}
+.mega-col a{padding:12px 0;font-size:17px}
+.mega-col a small{margin-top:4px;line-height:1.5}
+.mega-eyebrow{margin-bottom:20px}
+.mega-feature{padding:32px}
+.mega-feature p{line-height:1.65}
