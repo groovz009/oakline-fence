@@ -56,12 +56,24 @@ $$(".mega a").forEach((a) => a.addEventListener("click", () => {
 
 /* ---------- Mobile menu ---------- */
 const burger = $("#burger"), mobileMenu = $("#mobileMenu");
+function closeMobileMenu() {
+  mobileMenu.hidden = true;
+  burger.setAttribute("aria-expanded", "false");
+  burger.setAttribute("aria-label", "Open menu");
+}
 burger.addEventListener("click", () => {
   const open = mobileMenu.hidden;
   mobileMenu.hidden = !open;
   burger.setAttribute("aria-expanded", String(open));
+  burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
 });
-$$("#mobileMenu a").forEach((a) => a.addEventListener("click", () => { mobileMenu.hidden = true; }));
+$$("#mobileMenu a, #mobileMenu button").forEach((a) => a.addEventListener("click", closeMobileMenu));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !mobileMenu.hidden) { closeMobileMenu(); burger.focus(); }
+});
+window.matchMedia("(min-width: 861px)").addEventListener("change", (e) => {
+  if (e.matches) closeMobileMenu(); /* overlay never survives into desktop */
+});
 
 /* ---------- Carousels ---------- */
 $$("[data-scroll]").forEach((btn) => {
@@ -205,7 +217,7 @@ function openDrawer() {
   requestAnimationFrame(() => { drawer.classList.remove("is-closing"); backdrop.classList.add("is-open"); drawer.classList.add("is-open"); });
   drawer.setAttribute("aria-hidden", "false");
   document.body.classList.add("drawer-open");
-  mobileMenu.hidden = true;
+  closeMobileMenu();
   const first = $(".form-step.is-active .chip, .form-step.is-active input", drawer) || $("#drawerClose");
   setTimeout(() => first.focus(), reduceMotion.matches ? 60 : 420);
 }
@@ -354,7 +366,7 @@ function goToStep(n) {
   $("#backBtn").hidden = n === 1 || n === 5;
   $("#nextBtn").hidden = n === 5;
   $("#doneBtn").hidden = n !== 5;
-  $("#nextBtn").textContent = n === 4 ? "Request Free Estimate" : "Continue →";
+  $("#nextBtn").innerHTML = n === 4 ? "Request Free Estimate" : 'Continue<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   if (n === 4) { $("#summary").innerHTML = summaryHTML(true); bindEditButtons(); }
   drawer.scrollTop = 0;
 }
