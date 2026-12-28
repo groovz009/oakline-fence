@@ -75,17 +75,23 @@ window.matchMedia("(min-width: 861px)").addEventListener("change", (e) => {
   if (e.matches) closeMobileMenu(); /* overlay never survives into desktop */
 });
 
-/* ---------- Hero video: reduced motion holds the poster ---------- */
-const heroVideo = $(".hero-img");
-if (heroVideo && reduceMotion.matches) { heroVideo.removeAttribute("autoplay"); heroVideo.pause(); }
 
-/* ---------- Carousels ---------- */
-$$("[data-scroll]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const track = document.getElementById(btn.dataset.scroll);
-    track.scrollBy({ left: Number(btn.dataset.dir) * 584, behavior: reduceMotion.matches ? "auto" : "smooth" });
-  });
-});
+/* ---------- Header: transparent over scene, solid on scroll, hide down / return up ---------- */
+const siteHeader = $(".site-header");
+let lastY = window.scrollY;
+window.addEventListener("scroll", () => {
+  const y = window.scrollY;
+  siteHeader.classList.toggle("is-solid", y > window.innerHeight * 0.72);
+  if (!document.body.classList.contains("drawer-open")) {
+    siteHeader.classList.toggle("is-hidden", y > 240 && y > lastY + 4);
+    if (y < lastY - 4 || y <= 240) siteHeader.classList.remove("is-hidden");
+  }
+  lastY = y;
+}, { passive: true });
+
+/* ---------- Hero video: reduced motion holds the poster ---------- */
+const heroVideo = $("video.scene-media");
+if (heroVideo && reduceMotion.matches) { heroVideo.removeAttribute("autoplay"); heroVideo.pause(); }
 
 /* ---------- Gallery filter ---------- */
 $$(".filter").forEach((btn) => {
@@ -106,62 +112,6 @@ $$(".filter").forEach((btn) => {
   });
 });
 
-/* ---------- Before / after slider ---------- */
-const ba = $("#beforeAfter");
-if (ba) {
-  const range = $(".ba-range", ba), wrap = $(".ba-after-wrap", ba),
-        handle = $(".ba-handle", ba), divider = $(".ba-divider", ba);
-  /* Comparison-slider recipe: clip the top image, track pointer 1:1, no transition */
-  const sync = () => {
-    const v = Number(range.value);
-    wrap.style.clipPath = "inset(0 " + (100 - v) + "% 0 0)";
-    handle.style.left = v + "%";
-    if (divider) divider.style.left = v + "%";
-  };
-  range.addEventListener("input", sync);
-  sync();
-}
-
-/* ---------- Testimonial stories ---------- */
-const stories = [
-  { quote: "“Measured Tuesday. Quoted in writing. Fence up by <span class=\"hl-gold\">Friday.</span>”",
-    body: "No chasing, no surprises — the estimate form already had our yard photo, so the visit was quick and the price matched the final bill.",
-    name: "Sarah M.", meta: "Raleigh, NC — vinyl privacy",
-    img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&auto=format&fit=crop&q=80" },
-  { quote: "“They already knew my yard <span class=\"hl-gold\">before the visit.</span>”",
-    body: "The photo upload sold it. The crew arrived knowing the fence line, and the written quote matched the final bill to the dollar.",
-    name: "James T.", meta: "Cary, NC — wood privacy",
-    img: "assets/hero-cedar.jpg" },
-  { quote: "“Gate fixed in <span class=\"hl-gold\">one visit.</span> Clear price first.”",
-    body: "Clear price before work started, cleaned up after. Rare these days — I have already sent two neighbours their way.",
-    name: "Priya K.", meta: "Wake Forest, NC — gate repair",
-    img: "https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=1200&auto=format&fit=crop&q=80" }
-];
-let storyIdx = 0, storyTimer = null;
-function showStory(i) {
-  const next = (i + stories.length) % stories.length;
-  const apply = () => {
-    storyIdx = next;
-    const s = stories[storyIdx];
-    $("#storyQuote").innerHTML = s.quote;
-    $("#storyBody").textContent = s.body;
-    $("#storyName").textContent = s.name;
-    $("#storyMeta").textContent = s.meta;
-    $("#storyImg").src = s.img;
-    $("#storyCount").textContent = (storyIdx + 1) + " of " + stories.length + " homeowner stories";
-  };
-  const box = $(".testimonial");
-  clearTimeout(storyTimer); /* interruptible: rapid clicks retarget, never stack */
-  if (reduceMotion.matches) { apply(); return; }
-  box.classList.add("is-swapping");
-  storyTimer = setTimeout(() => {
-    apply();
-    requestAnimationFrame(() => box.classList.remove("is-swapping"));
-  }, 200);
-}
-$("#storyPrev").addEventListener("click", () => showStory(storyIdx - 1));
-$("#storyNext").addEventListener("click", () => showStory(storyIdx + 1));
-
 /* ---------- FAQ accordion ---------- */
 $$(".acc-item").forEach((item) => {
   const btn = $(".acc-btn", item);
@@ -178,14 +128,8 @@ $$(".acc-item").forEach((item) => {
   });
 });
 
-/* ---------- Footer clock / year / back to top ---------- */
+/* ---------- Footer year / back to top ---------- */
 $("#year").textContent = new Date().getFullYear();
-function tickClock() {
-  $("#raleighClock").textContent = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", second: "2-digit"
-  }).format(new Date()) + " ET";
-}
-tickClock(); setInterval(tickClock, 1000);
 $("#backTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" }));
 
 /* ---------- Reveal on scroll ---------- */
@@ -196,7 +140,7 @@ if (!reduceMotion.matches) {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
   }, { threshold: 0.12, rootMargin: "0px 0px -80px 0px" });
-  $$(".pain-copy, .process-left, .final-copy").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+  $$(".reveal-target").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
 }
 
 /* ================= Estimate drawer ================= */
