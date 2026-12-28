@@ -1,6 +1,6 @@
 /* OakLine Fence — editorial minimal. Paper light, navy accent, signal yellow once per section. */
 :root{
-  --navy:#0A1633; --navy-soft:#12244D; --yellow:#FFC800; --gold:#C49000;
+  --navy:#0A1633; --navy-soft:#12244D; --yellow:#FFC800; --gold:#8A6400;
   --paper:#F7F6F2; --paper-2:#EDEBE4; --muted:#52606F; --line:#DAD6CA;
   --on-dark-muted:#C3CEE0; --white:#fff;
   --display:"Bricolage Grotesque","Google Sans Flex",Inter,system-ui,sans-serif;
@@ -83,7 +83,7 @@ button{font-family:inherit;cursor:pointer}
 /* Hero */
 .hero{position:relative;min-height:92vh;background:var(--navy);display:flex;flex-direction:column;justify-content:flex-end;color:var(--white);overflow:hidden}
 .hero-img,.final-cta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,22,51,.78) 0%,rgba(10,22,51,.45) 48%,rgba(10,22,51,.08) 78%),linear-gradient(0deg,rgba(10,22,51,.55),transparent 45%)}
+.hero-shade{position:absolute;inset:0;background:rgba(10,22,51,.62)} /* flat navy field, flat field only */
 .hero-copy{position:relative;padding:140px var(--pad) 56px;max-width:980px}
 .hero h1{font-size:clamp(48px,7.2vw,104px);font-weight:800;text-transform:none}
 .hero-sub{font-size:clamp(17px,1.6vw,20px);color:#E8EDF6;max-width:640px;margin:26px 0 34px}
@@ -366,7 +366,7 @@ body.drawer-open{overflow:hidden}
 @media (hover:hover) and (pointer:fine){
   .btn:hover{transform:translateY(-2px)}
   .btn:active{transform:scale(0.97)}
-  .btn-yellow:hover{background:#ffd42e}
+  .btn-yellow:hover{background:var(--navy);color:var(--yellow)}
   .btn-outline:hover{background:var(--navy);color:var(--white)}
   .btn-ghost:hover{background:rgba(255,255,255,.14)}
   .arrow-btn:hover{transform:translateY(-2px)}
@@ -377,7 +377,7 @@ body.drawer-open{overflow:hidden}
   .dropzone:hover{border-color:var(--gold)}
   .site-footer nav a:hover::after,.footer-contact a:hover::after{transform:scaleX(1)}
   .back-top:hover{color:var(--gold)}
-  .wordmark span:hover{transform:translateY(-14px) rotate(-2deg);color:var(--yellow);text-shadow:0 6px 0 var(--navy)}
+  .wordmark span:hover{transform:translateY(-14px) rotate(-2deg);color:var(--gold);text-shadow:0 6px 0 var(--yellow)}
 }
 /* Reduced motion: fewer and gentler, not zero — keep opacity comprehension, drop movement */
 @media (prefers-reduced-motion:reduce){
@@ -414,7 +414,8 @@ h2{font-size:clamp(42px,5.4vw,76px);letter-spacing:-.025em;line-height:1.0}
 /* Fence-line divider: post ticks where the ground changes */
 .pricing,.gallery,.faq{position:relative}
 .pricing::before,.gallery::before,.faq::before{content:"";position:absolute;top:0;left:var(--pad);right:var(--pad);height:14px;
-  background:repeating-linear-gradient(90deg,var(--navy) 0 3px,transparent 3px 56px);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='14'%3E%3Crect width='3' height='14' fill='%230A1633'/%3E%3C/svg%3E");
+  background-size:56px 14px;background-repeat:repeat-x;
   opacity:.16;pointer-events:none}
 /* Radius/shadow hierarchy: quiet surfaces flatter, the star lifts */
 .area-card{border-radius:18px}
@@ -559,3 +560,116 @@ h2{font-size:clamp(42px,5.4vw,76px);letter-spacing:-.025em;line-height:1.0}
 }
 @keyframes menu-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.mobile-menu:not([hidden]){animation:none}}
+
+/* ===== Full UI polish pass (28 Dec): flat colour, no slop =====
+   Depth from flat navy/yellow/paper fields, hairlines, one soft
+   navy-tinted shadow tier. No washes, glows, glass or blur. */
+
+/* Foundations */
+body{overflow-x:clip}
+::selection{background:var(--yellow);color:var(--navy)}
+section[id]{scroll-margin-top:88px}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+.figure,.stats dt,#raleighClock{font-variant-numeric:tabular-nums}
+.lede{line-height:1.6}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Focus: navy ring + yellow halo reads on paper, white, navy and yellow */
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px;box-shadow:0 0 0 6px var(--yellow)}
+.drawer-head h2:focus-visible{box-shadow:none;outline:none}
+.carousel:focus-visible{outline-offset:-3px;box-shadow:inset 0 0 0 3px var(--yellow)}
+.field input:focus{border-color:var(--navy);outline:3px solid var(--yellow);outline-offset:1px}
+.field:focus-within .dropzone{border-color:var(--navy);outline:3px solid var(--yellow);outline-offset:2px}
+.before-after:focus-within .ba-handle{outline:3px solid var(--navy);outline-offset:2px;box-shadow:0 0 0 6px var(--yellow)}
+
+/* Buttons + touch targets: 44px floor everywhere */
+.btn{min-height:48px}
+.btn-sm{min-height:44px}
+.phone{min-height:44px}
+.area-body a{display:inline-flex;align-items:center;min-height:44px}
+.site-footer nav a,.footer-contact a{display:flex;align-items:center;min-height:44px;padding:4px 0}
+.site-footer nav a::after,.footer-contact a::after{bottom:6px}
+.back-top{min-height:44px;padding:8px 0}
+.edit-btn,.text-btn{min-height:44px;padding:10px 4px}
+.mobile-menu a{display:flex;align-items:center;min-height:48px}
+.mega-col a{min-height:44px}
+.consent{min-height:56px}
+@media (hover:hover) and (pointer:fine){
+  .btn-navy:hover{background:var(--yellow);color:var(--navy)}
+  .btn-ghost:hover{background:var(--white);color:var(--navy);border-color:var(--white)}
+  .filter:hover{border-color:var(--navy)}
+  .filter.is-active:hover{background:var(--yellow);color:var(--navy);border-color:var(--yellow)}
+}
+
+/* Nav / mega */
+.logo{letter-spacing:.01em;line-height:1}
+.mega{box-shadow:0 24px 48px rgba(10,22,51,.14)}
+.mega-feature .btn{min-height:48px}
+@media (max-width:1080px){.phone{display:none}}
+
+/* Hero / trust: flat fields only */
+.hero-copy{max-width:1040px}
+.trust-strip{background:var(--navy)}
+.trust-strip strong{font-size:16px}
+.trust-strip span{font-size:14px}
+@media (max-width:640px){
+  .hero{min-height:0}
+  .hero-copy{padding:96px var(--pad) 48px}
+  .hero h1{font-size:clamp(44px,13vw,56px)}
+  .final-copy h2{font-size:clamp(44px,12vw,60px)}
+  .hero-sub{font-size:17px}
+}
+
+/* Pain / areas */
+.pain-media img{aspect-ratio:4/3.2;border-radius:24px}
+.pain-rows strong{font-size:22px}
+.area-card img{height:auto;aspect-ratio:16/10}
+.area-body h3,.step-card h3,.talk-card h3{font-size:28px;letter-spacing:-.015em}
+.carousel{scroll-padding-inline:4px;padding-bottom:14px}
+
+/* Pricing */
+.badge{font-size:12px}
+.price-card-hot{box-shadow:0 24px 48px rgba(10,22,51,.18)}
+.checklist{flex:1;align-content:start}
+.price-card header .btn{min-height:52px}
+
+/* Process */
+.process-photo{border-radius:24px}
+.step-card{height:100%}
+.step-effort{font-size:15px}
+
+/* Gallery */
+.ba-label{background:var(--navy);padding:7px 14px;border-radius:999px;top:24px}
+.ba-label-before{left:24px}.ba-label-after{right:24px}
+.tile figcaption .btn{flex:none}
+.filter{min-height:46px}
+
+/* Reviews */
+.review-card{display:flex;flex-direction:column}
+.review-card footer{margin-top:auto;padding-top:8px}
+.testimonial-copy blockquote{letter-spacing:-.02em}
+
+/* FAQ */
+.acc-btn{min-height:72px}
+.acc-panel p{max-width:68ch;line-height:1.65}
+.talk-card .avatar{border:3px solid var(--yellow)}
+
+/* Final CTA / footer */
+.final-cta{display:flex;align-items:center;min-height:82vh}
+.footer-line{text-wrap:balance}
+.wordmark{padding-bottom:34px}
+
+/* Drawer */
+.drawer{box-shadow:-24px 0 56px rgba(10,22,51,.22)}
+.step-status li{line-height:1.35}
+.summary-block dd{overflow-wrap:anywhere}
+.dropzone{min-height:132px;display:grid;place-items:center;align-content:center}
+.success h3{letter-spacing:-.02em}
+@media (max-width:560px){
+  .step-status{font-size:12px;gap:8px}
+  .drawer-head h2{font-size:32px}
+  .acc-btn{min-height:64px}
+  .stats{gap:0}
+  .stats>div{padding:6px 14px}
+  .stats dt{font-size:28px}
+}

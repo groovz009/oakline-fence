@@ -75,6 +75,10 @@ window.matchMedia("(min-width: 861px)").addEventListener("change", (e) => {
   if (e.matches) closeMobileMenu(); /* overlay never survives into desktop */
 });
 
+/* ---------- Hero video: reduced motion holds the poster ---------- */
+const heroVideo = $(".hero-img");
+if (heroVideo && reduceMotion.matches) { heroVideo.removeAttribute("autoplay"); heroVideo.pause(); }
+
 /* ---------- Carousels ---------- */
 $$("[data-scroll]").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -86,7 +90,7 @@ $$("[data-scroll]").forEach((btn) => {
 /* ---------- Gallery filter ---------- */
 $$(".filter").forEach((btn) => {
   btn.addEventListener("click", () => {
-    $$(".filter").forEach((b) => b.classList.toggle("is-active", b === btn));
+    $$(".filter").forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
     const f = btn.dataset.filter;
     $$(".tile").forEach((t) => {
       const show = f === "all" || t.dataset.type === f;
@@ -204,8 +208,10 @@ const stepTitles = { 1: "Your fence", 2: "Your property", 3: "How we reach you",
 
 function preselectMaterial(material) {
   state.material = material;
-  $$('[data-group="material"] .chip').forEach((c) =>
-    c.classList.toggle("is-selected", c.dataset.value === material));
+  $$('[data-group="material"] .chip').forEach((c) => {
+    c.classList.toggle("is-selected", c.dataset.value === material);
+    c.setAttribute("aria-pressed", String(c.dataset.value === material));
+  });
 }
 $$("[data-material]").forEach((el) => {
   el.addEventListener("click", () => preselectMaterial(el.dataset.material));
@@ -251,7 +257,7 @@ document.addEventListener("keydown", (e) => {
 $$(".chips").forEach((group) => {
   $$(".chip", group).forEach((chip) => {
     chip.addEventListener("click", () => {
-      $$(".chip", group).forEach((c) => c.classList.toggle("is-selected", c === chip));
+      $$(".chip", group).forEach((c) => { c.classList.toggle("is-selected", c === chip); c.setAttribute("aria-pressed", String(c === chip)); });
       state[group.dataset.group] = chip.dataset.value;
       hideError(group.dataset.group);
     });
