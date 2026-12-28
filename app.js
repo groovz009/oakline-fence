@@ -110,15 +110,15 @@ if (ba) {
 const stories = [
   { quote: "“Measured Tuesday. Quoted in writing. Fence up by <span class=\"hl-gold\">Friday.</span>”",
     body: "No chasing, no surprises — the estimate form already had our yard photo, so the visit was quick and the price matched the final bill.",
-    name: "Sarah M.", meta: "Raleigh, NC · Vinyl privacy fence",
+    name: "Sarah M.", meta: "Raleigh, NC — vinyl privacy",
     img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&auto=format&fit=crop&q=80" },
   { quote: "“They already knew my yard <span class=\"hl-gold\">before the visit.</span>”",
     body: "The photo upload sold it. The crew arrived knowing the fence line, and the written quote matched the final bill to the dollar.",
-    name: "James T.", meta: "Cary, NC · Wood privacy fence",
-    img: "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1200&auto=format&fit=crop&q=80" },
+    name: "James T.", meta: "Cary, NC — wood privacy",
+    img: "assets/hero-cedar.jpg" },
   { quote: "“Gate fixed in <span class=\"hl-gold\">one visit.</span> Clear price first.”",
     body: "Clear price before work started, cleaned up after. Rare these days — I have already sent two neighbours their way.",
-    name: "Priya K.", meta: "Wake Forest, NC · Gate repair",
+    name: "Priya K.", meta: "Wake Forest, NC — gate repair",
     img: "https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=1200&auto=format&fit=crop&q=80" }
 ];
 let storyIdx = 0, storyTimer = null;
