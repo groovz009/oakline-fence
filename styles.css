@@ -345,3 +345,8 @@ fieldset.has-error legend,.field.has-error label{color:#b3261e}
 @media(max-width:860px){.step-status{top:calc(var(--s4) + 48px - var(--s5))}}
 /* hero image, no overlay */
 .hero .scene-copy{margin-top:-18vh;text-shadow:0 1px 18px rgba(10,22,51,.45)}
+/* hero text down, white fixed navbar */
+.hero .scene-copy{margin-top:12vh}
+.site-header{position:fixed;top:0;left:0;right:0;background:#fff;color:var(--navy);box-shadow:0 1px 0 var(--mist)}
+.site-header .logo,.site-header .nav-links a,.site-header .nav-cta{color:var(--navy)}
+body{padding-top:72px}
