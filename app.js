@@ -1,0 +1,324 @@
+"use strict";
+const $ = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+
+/* ---------- Mega menus (click + hover via CSS) ---------- */
+$$("[data-menu-btn]").forEach((btn) => {
+  const menu = $("#menu-" + btn.dataset.menuBtn);
+  btn.addEventListener("click", () => {
+    const open = menu.classList.toggle("is-open");
+    btn.setAttribute("aria-expanded", String(open));
+    $$(".mega").forEach((m) => { if (m !== menu) m.classList.remove("is-open"); });
+  });
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".has-menu")) {
+    $$(".mega").forEach((m) => m.classList.remove("is-open"));
+    $$("[data-menu-btn]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+  }
+});
+$$(".mega a").forEach((a) => a.addEventListener("click", () => {
+  $$(".mega").forEach((m) => m.classList.remove("is-open"));
+  if (a.dataset.material) preselectMaterial(a.dataset.material);
+}));
+
+/* ---------- Mobile menu ---------- */
+const burger = $("#burger"), mobileMenu = $("#mobileMenu");
+burger.addEventListener("click", () => {
+  const open = mobileMenu.hidden;
+  mobileMenu.hidden = !open;
+  burger.setAttribute("aria-expanded", String(open));
+});
+$$("#mobileMenu a").forEach((a) => a.addEventListener("click", () => { mobileMenu.hidden = true; }));
+
+/* ---------- Carousels ---------- */
+$$("[data-scroll]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const track = document.getElementById(btn.dataset.scroll);
+    track.scrollBy({ left: Number(btn.dataset.dir) * 584, behavior: "smooth" });
+  });
+});
+
+/* ---------- Gallery filter ---------- */
+$$(".filter").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $$(".filter").forEach((b) => b.classList.toggle("is-active", b === btn));
+    const f = btn.dataset.filter;
+    $$(".tile").forEach((t) => t.classList.toggle("is-hidden", f !== "all" && t.dataset.type !== f));
+  });
+});
+
+/* ---------- Before / after slider ---------- */
+const ba = $("#beforeAfter");
+if (ba) {
+  const range = $(".ba-range", ba), wrap = $(".ba-after-wrap", ba),
+        handle = $(".ba-handle", ba), afterImg = $(".ba-after", ba);
+  const sync = () => {
+    const v = Number(range.value);
+    wrap.style.width = v + "%";
+    handle.style.left = v + "%";
+    afterImg.style.width = ba.clientWidth + "px";
+  };
+  range.addEventListener("input", sync);
+  window.addEventListener("resize", sync);
+  sync();
+}
+
+/* ---------- Testimonial stories ---------- */
+const stories = [
+  { quote: "“Measured Tuesday. Quoted in writing. Fence up by <span class=\"hl-gold\">Friday.</span>”",
+    body: "No chasing, no surprises — the estimate form already had our yard photo, so the visit was quick and the price matched the final bill.",
+    name: "Sarah M.", meta: "Raleigh, NC · Vinyl privacy fence",
+    img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&auto=format&fit=crop&q=80" },
+  { quote: "“They already knew my yard <span class=\"hl-gold\">before the visit.</span>”",
+    body: "The photo upload sold it. The crew arrived knowing the fence line, and the written quote matched the final bill to the dollar.",
+    name: "James T.", meta: "Cary, NC · Wood privacy fence",
+    img: "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1200&auto=format&fit=crop&q=80" },
+  { quote: "“Gate fixed in <span class=\"hl-gold\">one visit.</span> Clear price first.”",
+    body: "Clear price before work started, cleaned up after. Rare these days — I have already sent two neighbours their way.",
+    name: "Priya K.", meta: "Wake Forest, NC · Gate repair",
+    img: "https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=1200&auto=format&fit=crop&q=80" }
+];
+let storyIdx = 0;
+function showStory(i) {
+  storyIdx = (i + stories.length) % stories.length;
+  const s = stories[storyIdx];
+  $("#storyQuote").innerHTML = s.quote;
+  $("#storyBody").textContent = s.body;
+  $("#storyName").textContent = s.name;
+  $("#storyMeta").textContent = s.meta;
+  $("#storyImg").src = s.img;
+  $("#storyCount").textContent = (storyIdx + 1) + " of " + stories.length + " homeowner stories";
+}
+$("#storyPrev").addEventListener("click", () => showStory(storyIdx - 1));
+$("#storyNext").addEventListener("click", () => showStory(storyIdx + 1));
+
+/* ---------- FAQ accordion ---------- */
+$$(".acc-item").forEach((item) => {
+  const btn = $(".acc-btn", item), panel = $(".acc-panel", item), icon = $(".acc-icon", item);
+  btn.addEventListener("click", () => {
+    const willOpen = !item.classList.contains("is-open");
+    $$(".acc-item").forEach((other) => {
+      other.classList.remove("is-open");
+      $(".acc-panel", other).hidden = true;
+      $(".acc-btn", other).setAttribute("aria-expanded", "false");
+      $(".acc-icon", other).textContent = "⌄";
+    });
+    if (willOpen) {
+      item.classList.add("is-open");
+      panel.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      icon.textContent = "⌃";
+    }
+  });
+});
+
+/* ---------- Footer clock / year / back to top ---------- */
+$("#year").textContent = new Date().getFullYear();
+function tickClock() {
+  $("#raleighClock").textContent = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", second: "2-digit"
+  }).format(new Date()) + " ET";
+}
+tickClock(); setInterval(tickClock, 1000);
+$("#backTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+/* ---------- Reveal on scroll ---------- */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
+}, { threshold: 0.12 });
+$$(".section, .final-cta").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+
+/* ================= Estimate drawer ================= */
+const drawer = $("#drawer"), backdrop = $("#drawerBackdrop");
+const state = { project: "", material: "", property: "", length: "", timing: "",
+                address: "", name: "", phone: "", email: "", contact: "", photoName: "" };
+let step = 1, lastFocus = null;
+const stepTitles = { 1: "Your fence", 2: "Your property", 3: "How we reach you", 4: "Booking summary", 5: "Request received" };
+
+function preselectMaterial(material) {
+  state.material = material;
+  $$('[data-group="material"] .chip').forEach((c) =>
+    c.classList.toggle("is-selected", c.dataset.value === material));
+}
+$$("[data-material]").forEach((el) => {
+  el.addEventListener("click", () => preselectMaterial(el.dataset.material));
+});
+
+function openDrawer() {
+  lastFocus = document.activeElement;
+  backdrop.hidden = false;
+  requestAnimationFrame(() => { backdrop.classList.add("is-open"); drawer.classList.add("is-open"); });
+  drawer.setAttribute("aria-hidden", "false");
+  document.body.classList.add("drawer-open");
+  mobileMenu.hidden = true;
+  const first = $(".form-step.is-active .chip, .form-step.is-active input", drawer) || $("#drawerClose");
+  setTimeout(() => first.focus(), 360);
+}
+function closeDrawer() {
+  backdrop.classList.remove("is-open");
+  drawer.classList.remove("is-open");
+  drawer.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("drawer-open");
+  setTimeout(() => { backdrop.hidden = true; }, 340);
+  if (lastFocus) lastFocus.focus();
+}
+$$("[data-open-drawer]").forEach((b) => b.addEventListener("click", openDrawer));
+$("#drawerClose").addEventListener("click", closeDrawer);
+backdrop.addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => {
+  if (!drawer.classList.contains("is-open")) return;
+  if (e.key === "Escape") closeDrawer();
+  if (e.key === "Tab") { /* focus trap-ish */
+    const focusables = $$("button:not([hidden]), input:not([hidden]), [href]", drawer)
+      .filter((el) => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+/* Chips */
+$$(".chips").forEach((group) => {
+  $$(".chip", group).forEach((chip) => {
+    chip.addEventListener("click", () => {
+      $$(".chip", group).forEach((c) => c.classList.toggle("is-selected", c === chip));
+      state[group.dataset.group] = chip.dataset.value;
+      hideError(group.dataset.group);
+    });
+  });
+});
+
+/* Photo upload */
+const photoInput = $("#photo"), preview = $("#photoPreview"),
+      dropText = $("#dropzoneText"), photoRemove = $("#photoRemove");
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files[0];
+  hideError("photo");
+  if (!file) return;
+  if (!/^image\/(jpeg|png)$/.test(file.type)) return showError("photo", "Please choose a JPG or PNG photo.");
+  if (file.size > 10 * 1024 * 1024) return showError("photo", "That photo is over 10 MB — please choose a smaller one.");
+  state.photoName = file.name;
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+  dropText.textContent = "Photo attached: " + file.name;
+  photoRemove.hidden = false;
+});
+photoRemove.addEventListener("click", () => {
+  photoInput.value = ""; state.photoName = "";
+  preview.hidden = true; preview.removeAttribute("src");
+  dropText.textContent = "Add a photo — JPG or PNG, up to 10 MB";
+  photoRemove.hidden = true;
+});
+
+/* Validation */
+function showError(key, msg) {
+  const el = document.querySelector('[data-error="' + key + '"]');
+  if (el) { el.textContent = msg; el.hidden = false; }
+  return false;
+}
+function hideError(key) {
+  const el = document.querySelector('[data-error="' + key + '"]');
+  if (el) el.hidden = true;
+}
+function validateStep(n) {
+  let ok = true;
+  if (n === 1) {
+    if (!state.project) ok = showError("project", "Choose what you need so we bring the right crew.");
+    if (!state.material) ok = showError("material", "Pick a fence type — “Not sure yet” is fine.");
+    if (!state.property) ok = showError("property", "Tell us if this is a home or a commercial property.");
+  }
+  if (n === 2) {
+    state.address = $("#address").value.trim();
+    if (state.address.length < 8 || !/\d{5}/.test(state.address))
+      ok = showError("address", "Add your street address and 5-digit ZIP so we can measure and check permits.");
+    else hideError("address");
+  }
+  if (n === 3) {
+    state.name = $("#name").value.trim();
+    state.phone = $("#phone").value.trim();
+    state.email = $("#email").value.trim();
+    if (state.name.length < 2) ok = showError("name", "Add your name so we know who to ask for."); else hideError("name");
+    if (state.phone.replace(/\D/g, "").length < 10) ok = showError("phone", "Add a 10-digit phone number."); else hideError("phone");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email)) ok = showError("email", "Add a valid email for your written quote."); else hideError("email");
+    if (!state.contact) ok = showError("contact", "Pick how we should reply.");
+    if (!$("#consent").checked) ok = showError("consent", "Please agree so we may contact you about this estimate.");
+    else hideError("consent");
+  }
+  return ok;
+}
+
+/* Summary */
+function summaryHTML(editable) {
+  const rows = (pairs) => pairs.map(([k, v]) =>
+    "<div><dt>" + k + "</dt><dd>" + (v || "—") + "</dd></div>").join("");
+  const block = (title, stepNo, pairs) =>
+    '<div class="summary-block"><header><h3>' + title + "</h3>" +
+    (editable ? '<button type="button" class="edit-btn" data-edit="' + stepNo + '">Edit</button>' : "") +
+    "</header><dl>" + rows(pairs) + "</dl></div>";
+  return block("Your fence", 1, [["Project", state.project], ["Fence type", state.material], ["Property", state.property]]) +
+    block("Your property", 2, [["Address", state.address], ["Length", state.length || "Not specified"],
+      ["Timeline", state.timing || "Not specified"], ["Photo", state.photoName ? "Photo attached" : "No photo"]]) +
+    block("How we reach you", 3, [["Name", state.name], ["Phone", state.phone], ["Email", state.email],
+      ["Preferred contact", state.contact]]);
+}
+function bindEditButtons() {
+  $$("[data-edit]", drawer).forEach((b) =>
+    b.addEventListener("click", () => goToStep(Number(b.dataset.edit))));
+}
+
+/* Step navigation */
+function goToStep(n) {
+  step = n;
+  $$(".form-step").forEach((s) => {
+    const active = Number(s.dataset.step) === n;
+    s.classList.toggle("is-active", active);
+    s.hidden = !active;
+  });
+  $("#drawerTitle").textContent = stepTitles[n];
+  $("#drawerStatus").textContent = n === 5 ? "Complete · Done" : "Step " + n + " of 4 · In progress";
+  $("#progressBar").style.width = (n === 5 ? 100 : n * 25) + "%";
+  $$("#stepStatus li").forEach((li) => {
+    const s = Number(li.dataset.step);
+    const done = n === 5 || s < n, current = s === n;
+    li.classList.toggle("is-done", done);
+    li.classList.toggle("is-current", current);
+    const label = li.childNodes[0].textContent;
+    li.innerHTML = (done && n !== 5
+      ? '<button type="button" data-goto="' + s + '">' + label + "</button>"
+      : label) + "<em>" + (done ? "Done" : current ? "In progress" : "Pending") + "</em>";
+  });
+  $$("[data-goto]", drawer).forEach((b) =>
+    b.addEventListener("click", () => goToStep(Number(b.dataset.goto))));
+  $("#backBtn").hidden = n === 1 || n === 5;
+  $("#nextBtn").hidden = n === 5;
+  $("#doneBtn").hidden = n !== 5;
+  $("#nextBtn").textContent = n === 4 ? "Request Free Estimate" : "Continue →";
+  if (n === 4) { $("#summary").innerHTML = summaryHTML(true); bindEditButtons(); }
+  drawer.scrollTop = 0;
+}
+$("#backBtn").addEventListener("click", () => goToStep(Math.max(1, step - 1)));
+$("#doneBtn").addEventListener("click", closeDrawer);
+$("#nextBtn").addEventListener("click", () => {
+  if (step < 4) {
+    if (validateStep(step)) goToStep(step + 1);
+    return;
+  }
+  /* Step 4: simulated submit (demo — no backend yet, see README) */
+  const btn = $("#nextBtn");
+  btn.disabled = true;
+  btn.textContent = "Sending…";
+  setTimeout(() => {
+    btn.disabled = false;
+    const first = state.name.split(" ")[0] || "there";
+    const how = { Call: "call you", Text: "text you", Email: "email you" }[state.contact] || "contact you";
+    $("#successTitle").textContent = "Thanks, " + first + " — request received.";
+    $("#successBody").textContent =
+      "We will " + how + " within 1 business day to schedule your free on-site estimate for your " +
+      state.material.toLowerCase() + " fence. Your written quote follows the visit — no pressure, no hidden fees.";
+    $("#successSummary").innerHTML = summaryHTML(false);
+    goToStep(5);
+  }, 1100);
+});
+goToStep(1);
