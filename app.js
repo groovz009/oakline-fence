@@ -157,14 +157,14 @@ if (!reduceMotion.matches) {
 const drawer = $("#drawer"), backdrop = $("#drawerBackdrop");
 const state = { project: "", material: "", property: "", length: "", timing: "",
                 address: "", name: "", phone: "", email: "", contact: "", photoName: "" };
-let step = 1, lastFocus = null;
+let step = 1, lastFocus = null, editingFromReview = false, sending = false;
 const stepTitles = { 1: "Your fence", 2: "Your property", 3: "How we reach you", 4: "Booking summary", 5: "Request received" };
 
 function preselectMaterial(material) {
-  state.material = material;
+  state.material = material; hideError("material");
   $$('[data-group="material"] .chip').forEach((c) => {
     c.classList.toggle("is-selected", c.dataset.value === material);
-    c.setAttribute("aria-pressed", String(c.dataset.value === material));
+    c.setAttribute("aria-checked", String(c.dataset.value === material));
   });
 }
 $$("[data-material]").forEach((el) => {
@@ -172,24 +172,28 @@ $$("[data-material]").forEach((el) => {
 });
 
 function openDrawer() {
+  if (step === 5) resetForm();
   lastFocus = document.activeElement;
+  if ("inert" in drawer) drawer.inert = false;
   backdrop.hidden = false;
   requestAnimationFrame(() => { drawer.classList.remove("is-closing"); backdrop.classList.add("is-open"); drawer.classList.add("is-open"); });
   drawer.setAttribute("aria-hidden", "false");
   document.body.classList.add("drawer-open");
   closeMobileMenu();
-  const first = $(".form-step.is-active .chip, .form-step.is-active input", drawer) || $("#drawerClose");
-  setTimeout(() => first.focus(), reduceMotion.matches ? 60 : 420);
+  setTimeout(() => { if (drawer.classList.contains("is-open")) $("#drawerTitle").focus({ preventScroll: true }); },
+    reduceMotion.matches ? 60 : 420);
 }
 function closeDrawer() {
+  if (sending) return;
   backdrop.classList.remove("is-open");
   drawer.classList.add("is-closing"); /* exit same path, faster: 350ms */
   drawer.classList.remove("is-open");
+  if (lastFocus) lastFocus.focus();
   drawer.setAttribute("aria-hidden", "true");
+  if ("inert" in drawer) drawer.inert = true;
   document.body.classList.remove("drawer-open");
   setTimeout(() => { backdrop.hidden = true; drawer.classList.remove("is-closing"); },
     reduceMotion.matches ? 180 : 360);
-  if (lastFocus) lastFocus.focus();
 }
 $$("[data-open-drawer]").forEach((b) => b.addEventListener("click", openDrawer));
 $("#drawerClose").addEventListener("click", closeDrawer);
@@ -199,7 +203,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeDrawer();
   if (e.key === "Tab") { /* focus trap-ish */
     const focusables = $$("button:not([hidden]), input:not([hidden]), [href]", drawer)
-      .filter((el) => el.offsetParent !== null);
+      .filter((el) => !el.classList.contains("visually-hidden") && el.getClientRects().length);
     if (!focusables.length) return;
     const first = focusables[0], last = focusables[focusables.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -211,8 +215,10 @@ document.addEventListener("keydown", (e) => {
 $$(".chips").forEach((group) => {
   $$(".chip", group).forEach((chip) => {
     chip.addEventListener("click", () => {
-      $$(".chip", group).forEach((c) => { c.classList.toggle("is-selected", c === chip); c.setAttribute("aria-pressed", String(c === chip)); });
-      state[group.dataset.group] = chip.dataset.value;
+      const optional = ["length", "timing"].includes(group.dataset.group);
+      const deselect = optional && chip.classList.contains("is-selected");
+      $$(".chip", group).forEach((c) => { const on = !deselect && c === chip; c.classList.toggle("is-selected", on); c.setAttribute("aria-checked", String(on)); });
+      state[group.dataset.group] = deselect ? "" : chip.dataset.value;
       hideError(group.dataset.group);
     });
   });
@@ -221,12 +227,18 @@ $$(".chips").forEach((group) => {
 /* Photo upload */
 const photoInput = $("#photo"), preview = $("#photoPreview"),
       dropText = $("#dropzoneText"), photoRemove = $("#photoRemove");
-photoInput.addEventListener("change", () => {
-  const file = photoInput.files[0];
+function clearPhoto() {
+  photoInput.value = ""; state.photoName = "";
+  if (preview.dataset.objectUrl) { URL.revokeObjectURL(preview.dataset.objectUrl); delete preview.dataset.objectUrl; }
+  preview.hidden = true; preview.removeAttribute("src");
+  dropText.textContent = "Add a photo — JPG or PNG, up to 10 MB";
+  photoRemove.hidden = true;
+}
+function handlePhoto(file) {
   hideError("photo");
   if (!file) return;
-  if (!/^image\/(jpeg|png)$/.test(file.type)) return showError("photo", "Please choose a JPG or PNG photo.");
-  if (file.size > 10 * 1024 * 1024) return showError("photo", "That photo is over 10 MB — please choose a smaller one.");
+  if (!/^image\/(jpeg|png)$/.test(file.type)) { clearPhoto(); return showError("photo", "Please choose a JPG or PNG photo."); }
+  if (file.size > 10 * 1024 * 1024) { clearPhoto(); return showError("photo", "That photo is over 10 MB — please choose a smaller one."); }
   state.photoName = file.name;
   if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
   preview.dataset.objectUrl = URL.createObjectURL(file);
@@ -234,24 +246,34 @@ photoInput.addEventListener("change", () => {
   preview.hidden = false;
   dropText.textContent = "Photo attached: " + file.name;
   photoRemove.hidden = false;
-});
-photoRemove.addEventListener("click", () => {
-  photoInput.value = ""; state.photoName = "";
-  if (preview.dataset.objectUrl) { URL.revokeObjectURL(preview.dataset.objectUrl); delete preview.dataset.objectUrl; }
-  preview.hidden = true; preview.removeAttribute("src");
-  dropText.textContent = "Add a photo — JPG or PNG, up to 10 MB";
-  photoRemove.hidden = true;
-});
+}
+photoInput.addEventListener("change", () => handlePhoto(photoInput.files[0]));
+photoRemove.addEventListener("click", clearPhoto);
+const dropzone = $("#dropzone");
+["dragenter", "dragover"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("is-drag"); }));
+["dragleave", "drop"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("is-drag"); }));
+dropzone.addEventListener("drop", (e) => handlePhoto(e.dataTransfer.files[0]));
 
 /* Validation */
 function showError(key, msg) {
   const el = document.querySelector('[data-error="' + key + '"]');
   if (el) { el.textContent = msg; el.hidden = false; }
+  const input = document.getElementById(key);
+  if (input) input.setAttribute("aria-invalid", "true");
   return false;
 }
 function hideError(key) {
   const el = document.querySelector('[data-error="' + key + '"]');
   if (el) el.hidden = true;
+  const input = document.getElementById(key);
+  if (input) input.removeAttribute("aria-invalid");
+}
+function focusFirstError() {
+  const err = $(".form-step.is-active .error:not([hidden])", drawer);
+  if (!err) return;
+  const key = err.dataset.error;
+  const target = document.getElementById(key) || $('[data-group="' + key + '"] .chip', drawer);
+  if (target) target.focus({ preventScroll: false });
 }
 function validateStep(n) {
   let ok = true;
@@ -262,7 +284,7 @@ function validateStep(n) {
   }
   if (n === 2) {
     state.address = $("#address").value.trim();
-    if (state.address.length < 8 || !/\d{5}/.test(state.address))
+    if (state.address.length < 8 || !/\b\d{5}(?:-\d{4})?\b/.test(state.address))
       ok = showError("address", "Add your street address and 5-digit ZIP so we can measure and check permits.");
     else hideError("address");
   }
@@ -270,9 +292,9 @@ function validateStep(n) {
     state.name = $("#name").value.trim();
     state.phone = $("#phone").value.trim();
     state.email = $("#email").value.trim();
-    if (state.name.length < 2) ok = showError("name", "Add your name so we know who to ask for."); else hideError("name");
-    if (state.phone.replace(/\D/g, "").length < 10) ok = showError("phone", "Add a 10-digit phone number."); else hideError("phone");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email)) ok = showError("email", "Add a valid email for your written quote."); else hideError("email");
+    if (!/[A-Za-z]{2,}/.test(state.name)) ok = showError("name", "Add your name so we know who to ask for."); else hideError("name");
+    if (!/^(?:1)?\d{10}$/.test(state.phone.replace(/\D/g, ""))) ok = showError("phone", "Add a 10-digit phone number."); else hideError("phone");
+    if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(state.email)) ok = showError("email", "Add a valid email for your written quote."); else hideError("email");
     if (!state.contact) ok = showError("contact", "Pick how we should reply.");
     if (!$("#consent").checked) ok = showError("consent", "Please agree so we may contact you about this estimate.");
     else hideError("consent");
@@ -280,10 +302,15 @@ function validateStep(n) {
   return ok;
 }
 
+["address", "name", "phone", "email"].forEach((id) =>
+  $("#" + id).addEventListener("input", (e) => { state[id] = e.target.value.trim(); hideError(id); }));
+$("#consent").addEventListener("change", () => hideError("consent"));
+
 /* Summary */
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function summaryHTML(editable) {
   const rows = (pairs) => pairs.map(([k, v]) =>
-    "<div><dt>" + k + "</dt><dd>" + (v || "—") + "</dd></div>").join("");
+    "<div><dt>" + esc(k) + "</dt><dd>" + esc(v || "—") + "</dd></div>").join("");
   const block = (title, stepNo, pairs) =>
     '<div class="summary-block"><header><h3>' + title + "</h3>" +
     (editable ? '<button type="button" class="edit-btn" data-edit="' + stepNo + '">Edit</button>' : "") +
@@ -296,9 +323,20 @@ function summaryHTML(editable) {
 }
 drawer.addEventListener("click", (e) => {
   const edit = e.target.closest("[data-edit]"), gotoBtn = e.target.closest("[data-goto]");
-  if (edit) goToStep(Number(edit.dataset.edit), true);
+  if (edit) { editingFromReview = true; goToStep(Number(edit.dataset.edit), true); }
   else if (gotoBtn) goToStep(Number(gotoBtn.dataset.goto), true);
 });
+
+function resetForm() {
+  Object.keys(state).forEach((k) => state[k] = "");
+  $$(".chip", drawer).forEach((c) => { c.classList.remove("is-selected"); c.setAttribute("aria-checked", "false"); });
+  ["address", "name", "phone", "email"].forEach((id) => $("#" + id).value = "");
+  $("#consent").checked = false;
+  clearPhoto();
+  $$(".error", drawer).forEach((e) => e.hidden = true);
+  editingFromReview = false;
+  goToStep(1);
+}
 
 /* Step navigation */
 function goToStep(n, moveFocus) {
@@ -320,31 +358,37 @@ function goToStep(n, moveFocus) {
     li.classList.toggle("is-done", done);
     li.classList.toggle("is-current", current);
     if (current) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
-    const label = li.childNodes[0].textContent;
+    const label = li.dataset.label;
     li.innerHTML = (done && n !== 5
       ? '<button type="button" data-goto="' + s + '">' + label + "</button>"
       : label) + "<em>" + (done ? "Done" : current ? "In progress" : "Pending") + "</em>";
   });
   /* Back icon lives in header, steps 2-4 only — never step 1, not on receipt */
   $("#backBtn").hidden = n < 2 || n > 4;
-  $("#nextBtn").hidden = n === 5;
+  $("#drawerFoot").hidden = n === 5;
   $("#nextBtn").innerHTML = n === 4 ? "Request Free Estimate" : 'Continue<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   if (n === 4) { $("#summary").innerHTML = summaryHTML(true); }
   drawer.scrollTop = 0;
   if (moveFocus) $("#drawerTitle").focus({ preventScroll: true });
 }
 $("#backBtn").addEventListener("click", () => goToStep(Math.max(1, step - 1), true));
-$("#nextBtn").addEventListener("click", () => {
+$("#estimateForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (sending || step === 5) return;
   if (step < 4) {
-    if (validateStep(step)) goToStep(step + 1, true);
+    if (!validateStep(step)) { focusFirstError(); return; }
+    if (editingFromReview) { editingFromReview = false; goToStep(4, true); }
+    else goToStep(step + 1, true);
     return;
   }
   /* Step 4: simulated submit (demo — no backend yet, see README) */
   const btn = $("#nextBtn");
-  btn.disabled = true;
+  sending = true; drawer.setAttribute("aria-busy", "true");
+  btn.disabled = true; $("#backBtn").disabled = true; $("#drawerClose").disabled = true;
   btn.textContent = "Sending…";
   setTimeout(() => {
-    btn.disabled = false;
+    sending = false; drawer.removeAttribute("aria-busy");
+    btn.disabled = false; $("#backBtn").disabled = false; $("#drawerClose").disabled = false;
     const first = state.name.split(" ")[0] || "there";
     const how = { Call: "call you", Text: "text you", Email: "email you" }[state.contact] || "contact you";
     $("#successTitle").textContent = "Thanks, " + first + " — request received.";
@@ -355,4 +399,5 @@ $("#nextBtn").addEventListener("click", () => {
     goToStep(5, true);
   }, 1100);
 });
+if ("inert" in drawer) drawer.inert = true;
 goToStep(1);

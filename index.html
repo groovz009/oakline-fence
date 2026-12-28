@@ -263,94 +263,94 @@
   <div class="drawer-head">
     <button type="button" class="drawer-back" id="backBtn" aria-label="Back to previous step" hidden><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
     <h2 id="drawerTitle" tabindex="-1">Your fence</h2>
-    <button class="drawer-close" id="drawerClose" aria-label="Close estimate form"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    <button type="button" class="drawer-close" id="drawerClose" aria-label="Close estimate form"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
   </div>
   <ol class="step-status" id="stepStatus" aria-label="Estimate progress">
-    <li data-step="1" class="is-current">Your fence<em>In progress</em></li>
-    <li data-step="2">Your property<em>Pending</em></li>
-    <li data-step="3">How we reach you<em>Pending</em></li>
-    <li data-step="4">Review<em>Pending</em></li>
+    <li data-step="1" data-label="Your fence" class="is-current">Your fence<em>In progress</em></li>
+    <li data-step="2" data-label="Your property">Your property<em>Pending</em></li>
+    <li data-step="3" data-label="How we reach you">How we reach you<em>Pending</em></li>
+    <li data-step="4" data-label="Review">Review<em>Pending</em></li>
   </ol>
 
   <form id="estimateForm" novalidate>
     <section class="form-step is-active" data-step="1" aria-label="Step 1, your fence">
       <fieldset><legend>What do you need?</legend>
         <p class="help">So we bring the right crew and materials.</p>
-        <div class="chips" data-group="project">
-          <button type="button" class="chip" aria-pressed="false" data-value="New installation">New installation</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Repair">Repair</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Replace existing">Replace existing</button>
-        </div><p class="error" data-error="project" hidden></p></fieldset>
+        <div class="chips" data-group="project" role="radiogroup">
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="New installation">New installation</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Repair">Repair</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Replace existing">Replace existing</button>
+        </div><p class="error" id="error-project" data-error="project" role="alert" hidden></p></fieldset>
       <fieldset><legend>Fence type</legend>
         <p class="help">Not sure? Pick “Not sure yet” — we help you choose at the estimate.</p>
-        <div class="chips" data-group="material">
-          <button type="button" class="chip" aria-pressed="false" data-value="Wood">Wood</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Vinyl">Vinyl</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Aluminum">Aluminum</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Chain link">Chain link</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Gate repair">Gate repair</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Not sure yet">Not sure yet</button>
-        </div><p class="error" data-error="material" hidden></p></fieldset>
+        <div class="chips" data-group="material" role="radiogroup">
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Wood">Wood</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Vinyl">Vinyl</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Aluminum">Aluminum</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Chain link">Chain link</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Gate repair">Gate repair</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Not sure yet">Not sure yet</button>
+        </div><p class="error" id="error-material" data-error="material" role="alert" hidden></p></fieldset>
       <fieldset><legend>Property type</legend>
         <p class="help">Commercial jobs are quoted differently.</p>
-        <div class="chips" data-group="property">
-          <button type="button" class="chip" aria-pressed="false" data-value="Residential">Residential</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Commercial">Commercial</button>
-        </div><p class="error" data-error="property" hidden></p></fieldset>
+        <div class="chips" data-group="property" role="radiogroup">
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Residential">Residential</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Commercial">Commercial</button>
+        </div><p class="error" id="error-property" data-error="property" role="alert" hidden></p></fieldset>
     </section>
 
     <section class="form-step" data-step="2" aria-label="Step 2, your property" hidden>
       <div class="field"><label for="address">Street address &amp; ZIP</label>
-        <input id="address" name="address" type="text" autocomplete="street-address" placeholder="e.g. 123 Oak Street, Raleigh, NC 27601">
-        <p class="help">So we can measure your fence line and check permits.</p>
-        <p class="error" data-error="address" hidden></p></div>
+        <input id="address" name="address" type="text" autocomplete="street-address" aria-required="true" aria-describedby="help-address error-address" placeholder="e.g. 123 Oak Street, Raleigh, NC 27601">
+        <p class="help" id="help-address">So we can measure your fence line and check permits.</p>
+        <p class="error" id="error-address" data-error="address" role="alert" hidden></p></div>
       <fieldset><legend>Approximate length <span class="optional">(optional)</span></legend>
         <p class="help">A rough guess is fine — we measure on site.</p>
-        <div class="chips" data-group="length">
-          <button type="button" class="chip" aria-pressed="false" data-value="Under 50 ft">Under 50 ft</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="50–100 ft">50–100 ft</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="100–150 ft">100–150 ft</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="150 ft+">150 ft+</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Not sure">Not sure</button>
+        <div class="chips" data-group="length" role="radiogroup">
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Under 50 ft">Under 50 ft</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="50–100 ft">50–100 ft</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="100–150 ft">100–150 ft</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="150 ft+">150 ft+</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Not sure">Not sure</button>
         </div></fieldset>
       <fieldset><legend>Timeline <span class="optional">(optional)</span></legend>
         <p class="help">Helps us schedule honestly.</p>
-        <div class="chips" data-group="timing">
-          <button type="button" class="chip" aria-pressed="false" data-value="As soon as possible">As soon as possible</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Within a month">Within a month</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Just researching">Just researching</button>
+        <div class="chips" data-group="timing" role="radiogroup">
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="As soon as possible">As soon as possible</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Within a month">Within a month</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Just researching">Just researching</button>
         </div></fieldset>
-      <div class="field"><label for="photo">Photo of your yard <span class="optional">(optional)</span></label>
+      <div class="field"><span class="field-label" id="photoLabel">Photo of your yard <span class="optional">(optional)</span></span>
         <p class="help">A photo helps us quote faster and bring the right materials. No photo? No problem — we measure on site.</p>
         <label class="dropzone" id="dropzone" for="photo">
           <svg class="icon icon-drop" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span id="dropzoneText">Add a photo — JPG or PNG, up to 10 MB</span>
           <img width="1200" height="900" loading="lazy" decoding="async" id="photoPreview" alt="Your yard photo preview" hidden>
         </label>
-        <input id="photo" name="photo" type="file" accept="image/jpeg,image/png" class="visually-hidden">
+        <input id="photo" name="photo" type="file" accept="image/jpeg,image/png" class="visually-hidden" aria-labelledby="photoLabel" aria-describedby="error-photo">
         <button type="button" class="text-btn" id="photoRemove" hidden>Remove photo</button>
-        <p class="error" data-error="photo" hidden></p></div>
+        <p class="error" id="error-photo" data-error="photo" role="alert" hidden></p></div>
     </section>
 
     <section class="form-step" data-step="3" aria-label="Step 3, how we reach you" hidden>
       <div class="field"><label for="name">Full name</label>
-        <input id="name" name="name" type="text" autocomplete="name" placeholder="Your name">
-        <p class="help">So we know who to ask for.</p><p class="error" data-error="name" hidden></p></div>
+        <input id="name" name="name" type="text" autocomplete="name" aria-required="true" aria-describedby="help-name error-name" placeholder="Your name">
+        <p class="help" id="help-name">So we know who to ask for.</p><p class="error" id="error-name" data-error="name" role="alert" hidden></p></div>
       <div class="field"><label for="phone">Phone number</label>
-        <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="(919) 555-0000">
-        <p class="help">Only about your estimate. No spam, no pressure.</p><p class="error" data-error="phone" hidden></p></div>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-required="true" aria-describedby="help-phone error-phone" placeholder="(919) 555-0000">
+        <p class="help" id="help-phone">Only about your estimate. No spam, no pressure.</p><p class="error" id="error-phone" data-error="phone" role="alert" hidden></p></div>
       <div class="field"><label for="email">Email address</label>
-        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
-        <p class="help">Your written quote and confirmation go here.</p><p class="error" data-error="email" hidden></p></div>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" aria-required="true" aria-describedby="help-email error-email" placeholder="you@example.com">
+        <p class="help" id="help-email">Your written quote and confirmation go here.</p><p class="error" id="error-email" data-error="email" role="alert" hidden></p></div>
       <fieldset><legend>Preferred contact</legend>
         <p class="help">We reply the way you prefer.</p>
-        <div class="chips" data-group="contact">
-          <button type="button" class="chip" aria-pressed="false" data-value="Call">Call</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Text">Text</button>
-          <button type="button" class="chip" aria-pressed="false" data-value="Email">Email</button>
-        </div><p class="error" data-error="contact" hidden></p></fieldset>
-      <label class="consent"><input type="checkbox" id="consent">
+        <div class="chips" data-group="contact" role="radiogroup">
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Call">Call</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Text">Text</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="Email">Email</button>
+        </div><p class="error" id="error-contact" data-error="contact" role="alert" hidden></p></fieldset>
+      <label class="consent"><input type="checkbox" id="consent" name="consent" aria-required="true" aria-describedby="error-consent">
         <span>I agree OakLine Fence may contact me about my estimate. No spam, no pressure — only about this request.</span></label>
-      <p class="error" data-error="consent" hidden></p>
+      <p class="error" id="error-consent" data-error="consent" role="alert" hidden></p>
     </section>
 
     <section class="form-step" data-step="4" aria-label="Step 4, booking summary" hidden>
@@ -366,10 +366,10 @@
       <p class="fineprint">Demo form: this submission was simulated in your browser and was not sent. See README for backend TODO.</p>
     </section>
 
-    <div class="drawer-foot">
-      <button type="button" class="btn btn-yellow btn-grow" id="nextBtn">Continue<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+    <div class="drawer-foot" id="drawerFoot">
+      <button type="submit" class="btn btn-yellow btn-grow" id="nextBtn">Continue<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+      <p class="drawer-reassure">No spam, no pressure. We only contact you about your estimate.</p>
     </div>
-    <p class="drawer-reassure">No spam, no pressure. We only contact you about your estimate.</p>
   </form>
 </aside>
 
