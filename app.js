@@ -146,11 +146,43 @@ $("#backTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior
 /* Reveal gate: marketing explanation only, once, subtle.
    Functional/reading sections (pricing, FAQ, reviews) appear instantly —
    data the user acts on does not move for style. */
-if (!reduceMotion.matches) {
+if (!reduceMotion.matches && "IntersectionObserver" in window) {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
-  }, { threshold: 0.12, rootMargin: "0px 0px -80px 0px" });
+  }, { threshold: 0.1, rootMargin: "0px 0px -60px 0px" });
   $$(".reveal-target").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+  /* Staggered groups: siblings cascade, once */
+  [".rail-tile", ".plinth-card", ".area-tile", ".tile", ".review", ".cat-head", ".editorial-copy", ".editorial-media"].forEach((sel) => {
+    $$(sel).forEach((el, i) => {
+      el.style.setProperty("--rd", (i % 4) * 80 + "ms");
+      el.classList.add("reveal"); io.observe(el);
+    });
+  });
+}
+
+/* ---------- Parallax: subtle, transform only, rAF ----------
+   Fine pointer only; reduced motion and touch get still images. */
+if (!reduceMotion.matches && fineHover.matches) {
+  const pxEls = $$("[data-parallax]");
+  let pxTicking = false;
+  function updateParallax() {
+    pxTicking = false;
+    const vh = window.innerHeight;
+    pxEls.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -80 || r.top > vh + 80) return;
+      const speed = parseFloat(el.dataset.parallax) || 0.04;
+      const offset = (r.top + r.height / 2 - vh / 2) * -speed;
+      const clamped = Math.max(-36, Math.min(36, offset));
+      el.style.setProperty("--py", clamped.toFixed(1) + "px");
+    });
+  }
+  function queueParallax() {
+    if (!pxTicking) { pxTicking = true; requestAnimationFrame(updateParallax); }
+  }
+  window.addEventListener("scroll", queueParallax, { passive: true });
+  window.addEventListener("resize", queueParallax);
+  updateParallax();
 }
 
 /* ================= Estimate drawer ================= */
