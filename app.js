@@ -333,11 +333,11 @@ function summaryHTML(editable) {
 }
 function bindEditButtons() {
   $$("[data-edit]", drawer).forEach((b) =>
-    b.addEventListener("click", () => goToStep(Number(b.dataset.edit))));
+    b.addEventListener("click", () => goToStep(Number(b.dataset.edit), true)));
 }
 
 /* Step navigation */
-function goToStep(n) {
+function goToStep(n, moveFocus) {
   const dir = n > step ? "enter-fwd" : n < step ? "enter-back" : "";
   step = n;
   $$(".form-step").forEach((s) => {
@@ -362,19 +362,19 @@ function goToStep(n) {
       : label) + "<em>" + (done ? "Done" : current ? "In progress" : "Pending") + "</em>";
   });
   $$("[data-goto]", drawer).forEach((b) =>
-    b.addEventListener("click", () => goToStep(Number(b.dataset.goto))));
-  $("#backBtn").hidden = n === 1 || n === 5;
+    b.addEventListener("click", () => goToStep(Number(b.dataset.goto), true)));
+  /* Back icon lives in header, steps 2-4 only — never step 1, not on receipt */
+  $("#backBtn").hidden = n < 2 || n > 4;
   $("#nextBtn").hidden = n === 5;
-  $("#doneBtn").hidden = n !== 5;
   $("#nextBtn").innerHTML = n === 4 ? "Request Free Estimate" : 'Continue<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   if (n === 4) { $("#summary").innerHTML = summaryHTML(true); bindEditButtons(); }
   drawer.scrollTop = 0;
+  if (moveFocus) $("#drawerTitle").focus({ preventScroll: true });
 }
-$("#backBtn").addEventListener("click", () => goToStep(Math.max(1, step - 1)));
-$("#doneBtn").addEventListener("click", closeDrawer);
+$("#backBtn").addEventListener("click", () => goToStep(Math.max(1, step - 1), true));
 $("#nextBtn").addEventListener("click", () => {
   if (step < 4) {
-    if (validateStep(step)) goToStep(step + 1);
+    if (validateStep(step)) goToStep(step + 1, true);
     return;
   }
   /* Step 4: simulated submit (demo — no backend yet, see README) */
@@ -390,7 +390,7 @@ $("#nextBtn").addEventListener("click", () => {
       "We will " + how + " within 1 business day to schedule your free on-site estimate for your " +
       state.material.toLowerCase() + " fence. Your written quote follows the visit — no pressure, no hidden fees.";
     $("#successSummary").innerHTML = summaryHTML(false);
-    goToStep(5);
+    goToStep(5, true);
   }, 1100);
 });
 goToStep(1);

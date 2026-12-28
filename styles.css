@@ -262,8 +262,15 @@ button{font-family:inherit;cursor:pointer}
 .drawer.is-open{transform:none;visibility:visible;transition:transform 500ms var(--ease-drawer),visibility 0s}
 .drawer.is-closing{transition:transform 350ms var(--ease-drawer),visibility 0s linear 350ms} /* exit same path, faster */
 body.drawer-open{overflow:hidden}
-.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
-.drawer-head h2{font-size:38px}
+.drawer-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:12px}
+.drawer-head h2{font-size:38px;text-align:center;grid-column:2}
+.drawer-head h2:focus{outline:none}
+.drawer-back{grid-column:1;width:48px;height:48px;min-width:44px;min-height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);color:var(--navy);display:grid;place-items:center;cursor:pointer;transition:transform 160ms var(--ease-out),background-color 160ms ease}
+.drawer-back:active{transform:scale(0.94)}
+.drawer-back[hidden]{display:none} /* display:grid would override [hidden] */
+.drawer-back:not([hidden]){animation:drawer-back-in 200ms var(--ease-out)}
+@keyframes drawer-back-in{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none}}
+.drawer-close{grid-column:3}
 .drawer-close{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);font-size:18px;flex:none;transition:transform 160ms var(--ease-out),background-color 160ms ease}
 .drawer-close:active{transform:scale(0.94)}
 .step-status{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 34px;padding:0;font-size:13px;font-weight:700}
@@ -310,7 +317,8 @@ body.drawer-open{overflow:hidden}
 .summary-block dt{color:var(--muted)} .summary-block dd{margin:0;font-weight:700;text-align:right}
 .edit-btn{background:none;border:none;color:var(--gold);font-weight:800;font-size:15px;transition:transform 160ms var(--ease-out)}
 .edit-btn:active{transform:scale(0.97)}
-.drawer-foot{display:flex;gap:14px;margin-top:36px}
+.drawer-foot{display:flex;margin-top:36px}
+.drawer-foot .btn{width:100%;justify-content:center}
 .drawer-reassure{text-align:center;color:var(--muted);font-size:14px;margin-top:18px}
 .success{text-align:left}
 .success-check{width:76px;height:76px;border-radius:50%;background:var(--yellow);color:var(--navy);
@@ -381,7 +389,8 @@ body.drawer-open{overflow:hidden}
   .mega{transform:none;transition:opacity 160ms var(--ease-out),visibility 0s linear 160ms}
   .mega.is-open{transition:opacity 160ms var(--ease-out),visibility 0s}
   .form-step.enter-fwd,.form-step.enter-back{transform:none}
-  .btn:active,.chip:active,.filter:active,.arrow-btn:active,.drawer-close:active{transform:none}
+  .btn:active,.chip:active,.filter:active,.arrow-btn:active,.drawer-close:active,.drawer-back:active{transform:none}
+  .drawer-back:not([hidden]){animation:none}
   .wordmark span{transition:color 200ms ease}
   .tile>img{transition:none}
 }
