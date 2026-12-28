@@ -1,14 +1,46 @@
 "use strict";
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
-/* ---------- Mega menus (click + hover via CSS) ---------- */
+/* ---------- Mega menus: hover intent + click ----------
+   Purpose: state indication. Dropdown tier 200ms ease-out (CSS).
+   Hover intent stops accidental opens; once one menu is open,
+   neighbours switch instantly (tooltip recipe principle). */
+const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+function setMenu(btn, menu, open) {
+  menu.classList.toggle("is-open", open);
+  btn.setAttribute("aria-expanded", String(open));
+}
 $$("[data-menu-btn]").forEach((btn) => {
   const menu = $("#menu-" + btn.dataset.menuBtn);
+  const item = btn.closest(".has-menu");
+  let openTimer = null, closeTimer = null;
+  const anyOpen = () => $$(".mega.is-open").length > 0;
   btn.addEventListener("click", () => {
-    const open = menu.classList.toggle("is-open");
-    btn.setAttribute("aria-expanded", String(open));
-    $$(".mega").forEach((m) => { if (m !== menu) m.classList.remove("is-open"); });
+    const open = !menu.classList.contains("is-open");
+    $$(".mega").forEach((m) => m.classList.remove("is-open"));
+    $$("[data-menu-btn]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+    if (open) setMenu(btn, menu, true);
+  });
+  item.addEventListener("mouseenter", () => {
+    if (!fineHover.matches) return;
+    clearTimeout(closeTimer);
+    if (anyOpen()) { /* switch instantly, no re-delay */
+      $$(".mega").forEach((m) => m.classList.remove("is-open"));
+      $$("[data-menu-btn]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+      setMenu(btn, menu, true);
+    } else {
+      openTimer = setTimeout(() => setMenu(btn, menu, true), 120);
+    }
+  });
+  item.addEventListener("mouseleave", () => {
+    clearTimeout(openTimer);
+    closeTimer = setTimeout(() => setMenu(btn, menu, false), 250);
+  });
+  item.addEventListener("focusin", () => { clearTimeout(closeTimer); });
+  item.addEventListener("focusout", (e) => {
+    if (!item.contains(e.relatedTarget)) setMenu(btn, menu, false);
   });
 });
 document.addEventListener("click", (e) => {
@@ -35,7 +67,7 @@ $$("#mobileMenu a").forEach((a) => a.addEventListener("click", () => { mobileMen
 $$("[data-scroll]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const track = document.getElementById(btn.dataset.scroll);
-    track.scrollBy({ left: Number(btn.dataset.dir) * 584, behavior: "smooth" });
+    track.scrollBy({ left: Number(btn.dataset.dir) * 584, behavior: reduceMotion.matches ? "auto" : "smooth" });
   });
 });
 
@@ -44,7 +76,17 @@ $$(".filter").forEach((btn) => {
   btn.addEventListener("click", () => {
     $$(".filter").forEach((b) => b.classList.toggle("is-active", b === btn));
     const f = btn.dataset.filter;
-    $$(".tile").forEach((t) => t.classList.toggle("is-hidden", f !== "all" && t.dataset.type !== f));
+    $$(".tile").forEach((t) => {
+      const show = f === "all" || t.dataset.type === f;
+      if (show) {
+        t.classList.remove("is-hidden");
+        requestAnimationFrame(() => { t.style.opacity = ""; t.style.transform = ""; });
+      } else if (!t.classList.contains("is-hidden")) {
+        t.style.opacity = "0"; t.style.transform = "scale(0.98)";
+        setTimeout(() => { if (t.style.opacity === "0") t.classList.add("is-hidden"); },
+          reduceMotion.matches ? 0 : 200);
+      }
+    });
   });
 });
 
@@ -52,15 +94,15 @@ $$(".filter").forEach((btn) => {
 const ba = $("#beforeAfter");
 if (ba) {
   const range = $(".ba-range", ba), wrap = $(".ba-after-wrap", ba),
-        handle = $(".ba-handle", ba), afterImg = $(".ba-after", ba);
+        handle = $(".ba-handle", ba), divider = $(".ba-divider", ba);
+  /* Comparison-slider recipe: clip the top image, track pointer 1:1, no transition */
   const sync = () => {
     const v = Number(range.value);
-    wrap.style.width = v + "%";
+    wrap.style.clipPath = "inset(0 " + (100 - v) + "% 0 0)";
     handle.style.left = v + "%";
-    afterImg.style.width = ba.clientWidth + "px";
+    if (divider) divider.style.left = v + "%";
   };
   range.addEventListener("input", sync);
-  window.addEventListener("resize", sync);
   sync();
 }
 
@@ -79,36 +121,43 @@ const stories = [
     name: "Priya K.", meta: "Wake Forest, NC · Gate repair",
     img: "https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=1200&auto=format&fit=crop&q=80" }
 ];
-let storyIdx = 0;
+let storyIdx = 0, storyTimer = null;
 function showStory(i) {
-  storyIdx = (i + stories.length) % stories.length;
-  const s = stories[storyIdx];
-  $("#storyQuote").innerHTML = s.quote;
-  $("#storyBody").textContent = s.body;
-  $("#storyName").textContent = s.name;
-  $("#storyMeta").textContent = s.meta;
-  $("#storyImg").src = s.img;
-  $("#storyCount").textContent = (storyIdx + 1) + " of " + stories.length + " homeowner stories";
+  const next = (i + stories.length) % stories.length;
+  const apply = () => {
+    storyIdx = next;
+    const s = stories[storyIdx];
+    $("#storyQuote").innerHTML = s.quote;
+    $("#storyBody").textContent = s.body;
+    $("#storyName").textContent = s.name;
+    $("#storyMeta").textContent = s.meta;
+    $("#storyImg").src = s.img;
+    $("#storyCount").textContent = (storyIdx + 1) + " of " + stories.length + " homeowner stories";
+  };
+  const box = $(".testimonial");
+  clearTimeout(storyTimer); /* interruptible: rapid clicks retarget, never stack */
+  if (reduceMotion.matches) { apply(); return; }
+  box.classList.add("is-swapping");
+  storyTimer = setTimeout(() => {
+    apply();
+    requestAnimationFrame(() => box.classList.remove("is-swapping"));
+  }, 200);
 }
 $("#storyPrev").addEventListener("click", () => showStory(storyIdx - 1));
 $("#storyNext").addEventListener("click", () => showStory(storyIdx + 1));
 
 /* ---------- FAQ accordion ---------- */
 $$(".acc-item").forEach((item) => {
-  const btn = $(".acc-btn", item), panel = $(".acc-panel", item), icon = $(".acc-icon", item);
+  const btn = $(".acc-btn", item);
   btn.addEventListener("click", () => {
     const willOpen = !item.classList.contains("is-open");
     $$(".acc-item").forEach((other) => {
       other.classList.remove("is-open");
-      $(".acc-panel", other).hidden = true;
       $(".acc-btn", other).setAttribute("aria-expanded", "false");
-      $(".acc-icon", other).textContent = "⌄";
     });
     if (willOpen) {
       item.classList.add("is-open");
-      panel.hidden = false;
       btn.setAttribute("aria-expanded", "true");
-      icon.textContent = "⌃";
     }
   });
 });
@@ -121,13 +170,18 @@ function tickClock() {
   }).format(new Date()) + " ET";
 }
 tickClock(); setInterval(tickClock, 1000);
-$("#backTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+$("#backTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" }));
 
 /* ---------- Reveal on scroll ---------- */
-const io = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
-}, { threshold: 0.12 });
-$$(".section, .final-cta").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+/* Reveal gate: marketing explanation only, once, subtle.
+   Functional/reading sections (pricing, FAQ, reviews) appear instantly —
+   data the user acts on does not move for style. */
+if (!reduceMotion.matches) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: "0px 0px -80px 0px" });
+  $$(".pain-copy, .process-left, .final-copy").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+}
 
 /* ================= Estimate drawer ================= */
 const drawer = $("#drawer"), backdrop = $("#drawerBackdrop");
@@ -148,19 +202,21 @@ $$("[data-material]").forEach((el) => {
 function openDrawer() {
   lastFocus = document.activeElement;
   backdrop.hidden = false;
-  requestAnimationFrame(() => { backdrop.classList.add("is-open"); drawer.classList.add("is-open"); });
+  requestAnimationFrame(() => { drawer.classList.remove("is-closing"); backdrop.classList.add("is-open"); drawer.classList.add("is-open"); });
   drawer.setAttribute("aria-hidden", "false");
   document.body.classList.add("drawer-open");
   mobileMenu.hidden = true;
   const first = $(".form-step.is-active .chip, .form-step.is-active input", drawer) || $("#drawerClose");
-  setTimeout(() => first.focus(), 360);
+  setTimeout(() => first.focus(), reduceMotion.matches ? 60 : 420);
 }
 function closeDrawer() {
   backdrop.classList.remove("is-open");
+  drawer.classList.add("is-closing"); /* exit same path, faster: 350ms */
   drawer.classList.remove("is-open");
   drawer.setAttribute("aria-hidden", "true");
   document.body.classList.remove("drawer-open");
-  setTimeout(() => { backdrop.hidden = true; }, 340);
+  setTimeout(() => { backdrop.hidden = true; drawer.classList.remove("is-closing"); },
+    reduceMotion.matches ? 180 : 360);
   if (lastFocus) lastFocus.focus();
 }
 $$("[data-open-drawer]").forEach((b) => b.addEventListener("click", openDrawer));
@@ -270,15 +326,20 @@ function bindEditButtons() {
 
 /* Step navigation */
 function goToStep(n) {
+  const dir = n > step ? "enter-fwd" : n < step ? "enter-back" : "";
   step = n;
   $$(".form-step").forEach((s) => {
     const active = Number(s.dataset.step) === n;
     s.classList.toggle("is-active", active);
     s.hidden = !active;
+    if (active && dir && !reduceMotion.matches) {
+      s.classList.add(dir);
+      requestAnimationFrame(() => requestAnimationFrame(() => s.classList.remove(dir)));
+    }
   });
   $("#drawerTitle").textContent = stepTitles[n];
   $("#drawerStatus").textContent = n === 5 ? "Complete · Done" : "Step " + n + " of 4 · In progress";
-  $("#progressBar").style.width = (n === 5 ? 100 : n * 25) + "%";
+  $("#progressBar").style.transform = "scaleX(" + (n === 5 ? 1 : n * 0.25) + ")";
   $$("#stepStatus li").forEach((li) => {
     const s = Number(li.dataset.step);
     const done = n === 5 || s < n, current = s === n;
