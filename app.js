@@ -338,13 +338,12 @@ function goToStep(n) {
     }
   });
   $("#drawerTitle").textContent = stepTitles[n];
-  $("#drawerStatus").textContent = n === 5 ? "Complete · Done" : "Step " + n + " of 4 · In progress";
-  $("#progressBar").style.transform = "scaleX(" + (n === 5 ? 1 : n * 0.25) + ")";
   $$("#stepStatus li").forEach((li) => {
     const s = Number(li.dataset.step);
     const done = n === 5 || s < n, current = s === n;
     li.classList.toggle("is-done", done);
     li.classList.toggle("is-current", current);
+    if (current) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
     const label = li.childNodes[0].textContent;
     li.innerHTML = (done && n !== 5
       ? '<button type="button" data-goto="' + s + '">' + label + "</button>"
