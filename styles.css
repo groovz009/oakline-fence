@@ -336,3 +336,10 @@ fieldset.has-error legend,.field.has-error label{color:#b3261e}
 .dropzone img{max-width:100%}
 .success .fineprint{border:1px solid var(--mist);background:var(--plinth);padding:var(--s4);width:100%;box-sizing:border-box}
 @media(max-width:860px){.drawer-head{top:calc(var(--s5) * -1);margin:calc(var(--s5) * -1) calc(var(--s5) * -1) 0;padding:var(--s4) var(--s5) var(--s2)}.step-status{top:64px;margin-inline:calc(var(--s5) * -1);padding-inline:var(--s5)}.drawer-foot{margin-inline:calc(var(--s5) * -1);padding-inline:var(--s5)}}
+/* form re-audit fixes */
+.step-status li,.step-status button{line-height:1.35}
+.step-status button{padding:0;margin:0;background:none;border:0;cursor:pointer}
+.step-status li em{margin-top:2px}
+.drawer-head{top:calc(var(--s6) * -1);padding-bottom:0;margin-bottom:0}
+.step-status{top:calc(var(--s5) + 48px - var(--s6));margin-top:0;padding-top:var(--s3)}
+@media(max-width:860px){.step-status{top:calc(var(--s4) + 48px - var(--s5))}}
