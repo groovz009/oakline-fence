@@ -673,3 +673,29 @@ p,li{text-wrap:pretty}
   .stats>div{padding:6px 14px}
   .stats dt{font-size:28px}
 }
+
+/* ===== Design-director Extend pass: pace, edges, fence-line signature ===== */
+/* Signature: fence line with posts + two rails, one yellow post per run.
+   Flat SVG geometry only. Marks ground changes only. */
+.pricing::before,.gallery::before,.faq::before{height:26px;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='26'%3E%3Crect y='6' width='224' height='2' fill='%230A1633' fill-opacity='.28'/%3E%3Crect y='18' width='224' height='2' fill='%230A1633' fill-opacity='.28'/%3E%3Crect x='0' width='4' height='26' fill='%230A1633'/%3E%3Crect x='56' width='4' height='26' fill='%230A1633'/%3E%3Crect x='112' width='4' height='26' fill='%23FFC800'/%3E%3Crect x='168' width='4' height='26' fill='%230A1633'/%3E%3C/svg%3E");
+  background-size:224px 26px}
+/* Areas carousel bleeds to the page edge so the peek reads as a fence run */
+.carousel{margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
+/* FAQ columns flex instead of fixed 480px squeeze at tablet */
+.faq{grid-template-columns:minmax(320px,480px) 1fr}
+/* Trust strip: 2 cols tablet, not squeezed 3 or tall 1 */
+@media (min-width:861px) and (max-width:1100px){.trust-strip{grid-template-columns:repeat(2,1fr);row-gap:18px}}
+/* Pace: quiet band before pricing star, denser gallery head */
+.process{padding-block:clamp(72px,8.5vw,120px)}
+.gallery .section-head{margin-bottom:36px}
+.reviews .rating-line{margin-bottom:52px}
+/* Alignment: section heads share baseline edge, lede measure consistent */
+.section-head .lede{max-width:52ch}
+.pricing-head .lede{max-width:58ch}
+/* Type proportion: card titles one step below section, figures tabular already */
+.area-body h3{letter-spacing:-.02em}
+.price-card h3{letter-spacing:-.015em;line-height:1.08}
+/* Finish: scrollbar + caret in palette */
+html{scrollbar-color:var(--navy) var(--paper-2)}
+.field input{caret-color:var(--gold)}
