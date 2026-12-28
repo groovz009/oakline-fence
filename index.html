@@ -269,19 +269,19 @@
     <li data-step="1" data-label="Your fence" class="is-current">Your fence<em>In progress</em></li>
     <li data-step="2" data-label="Your property">Your property<em>Pending</em></li>
     <li data-step="3" data-label="How we reach you">How we reach you<em>Pending</em></li>
-    <li data-step="4" data-label="Review">Review<em>Pending</em></li>
+    <li data-step="4" data-label="Summary">Summary<em>Pending</em></li>
   </ol>
 
   <form id="estimateForm" novalidate>
     <section class="form-step is-active" data-step="1" aria-label="Step 1, your fence">
-      <fieldset><legend>What do you need?</legend>
+      <fieldset><legend>What do you need? <span class="req" aria-hidden="true">*</span></legend>
         <p class="help">So we bring the right crew and materials.</p>
         <div class="chips" data-group="project" role="radiogroup">
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="New installation">New installation</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Repair">Repair</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Replace existing">Replace existing</button>
         </div><p class="error" id="error-project" data-error="project" role="alert" hidden></p></fieldset>
-      <fieldset><legend>Fence type</legend>
+      <fieldset><legend>Fence type <span class="req" aria-hidden="true">*</span></legend>
         <p class="help">Not sure? Pick “Not sure yet” — we help you choose at the estimate.</p>
         <div class="chips" data-group="material" role="radiogroup">
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Wood">Wood</button>
@@ -291,7 +291,7 @@
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Gate repair">Gate repair</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Not sure yet">Not sure yet</button>
         </div><p class="error" id="error-material" data-error="material" role="alert" hidden></p></fieldset>
-      <fieldset><legend>Property type</legend>
+      <fieldset><legend>Property type <span class="req" aria-hidden="true">*</span></legend>
         <p class="help">Commercial jobs are quoted differently.</p>
         <div class="chips" data-group="property" role="radiogroup">
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Residential">Residential</button>
@@ -300,7 +300,7 @@
     </section>
 
     <section class="form-step" data-step="2" aria-label="Step 2, your property" hidden>
-      <div class="field"><label for="address">Street address &amp; ZIP</label>
+      <div class="field"><label for="address">Street address &amp; ZIP <span class="req" aria-hidden="true">*</span></label>
         <input id="address" name="address" type="text" autocomplete="street-address" aria-required="true" aria-describedby="help-address error-address" placeholder="e.g. 123 Oak Street, Raleigh, NC 27601">
         <p class="help" id="help-address">So we can measure your fence line and check permits.</p>
         <p class="error" id="error-address" data-error="address" role="alert" hidden></p></div>
@@ -332,16 +332,16 @@
     </section>
 
     <section class="form-step" data-step="3" aria-label="Step 3, how we reach you" hidden>
-      <div class="field"><label for="name">Full name</label>
-        <input id="name" name="name" type="text" autocomplete="name" aria-required="true" aria-describedby="help-name error-name" placeholder="Your name">
+      <div class="field"><label for="name">Full name <span class="req" aria-hidden="true">*</span></label>
+        <input id="name" name="name" type="text" autocomplete="name" aria-required="true" aria-describedby="help-name error-name" placeholder="e.g. Jordan Smith">
         <p class="help" id="help-name">So we know who to ask for.</p><p class="error" id="error-name" data-error="name" role="alert" hidden></p></div>
-      <div class="field"><label for="phone">Phone number</label>
-        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-required="true" aria-describedby="help-phone error-phone" placeholder="(919) 555-0000">
-        <p class="help" id="help-phone">Only about your estimate. No spam, no pressure.</p><p class="error" id="error-phone" data-error="phone" role="alert" hidden></p></div>
-      <div class="field"><label for="email">Email address</label>
+      <div class="field"><label for="phone">Phone number <span class="req" aria-hidden="true">*</span></label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-required="true" aria-describedby="help-phone error-phone" placeholder="(919) 555-0100">
+        <p class="help" id="help-phone">Include area code — e.g. (919) for Raleigh. Only about your estimate.</p><p class="error" id="error-phone" data-error="phone" role="alert" hidden></p></div>
+      <div class="field"><label for="email">Email address <span class="req" aria-hidden="true">*</span></label>
         <input id="email" name="email" type="email" inputmode="email" autocomplete="email" aria-required="true" aria-describedby="help-email error-email" placeholder="you@example.com">
         <p class="help" id="help-email">Your written quote and confirmation go here.</p><p class="error" id="error-email" data-error="email" role="alert" hidden></p></div>
-      <fieldset><legend>Preferred contact</legend>
+      <fieldset><legend>Preferred contact <span class="req" aria-hidden="true">*</span></legend>
         <p class="help">We reply the way you prefer.</p>
         <div class="chips" data-group="contact" role="radiogroup">
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Call">Call</button>
@@ -353,7 +353,7 @@
       <p class="error" id="error-consent" data-error="consent" role="alert" hidden></p>
     </section>
 
-    <section class="form-step" data-step="4" aria-label="Step 4, booking summary" hidden>
+    <section class="form-step" data-step="4" aria-label="Step 4, summary" hidden>
       <p class="lede">Check everything before you send. Tap Edit to change a section — your answers stay saved.</p>
       <div class="summary" id="summary"></div>
     </section>
