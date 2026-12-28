@@ -10,8 +10,15 @@ const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
 function setMenu(btn, menu, open) {
   menu.classList.toggle("is-open", open);
+  menu.setAttribute("aria-hidden", String(!open));
+  if ("inert" in menu) menu.inert = !open;
   btn.setAttribute("aria-expanded", String(open));
 }
+function closeAllMenus() {
+  $$(".mega").forEach((m) => { m.classList.remove("is-open"); m.setAttribute("aria-hidden", "true"); if ("inert" in m) m.inert = true; });
+  $$("[data-menu-btn]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+}
+$$(".mega").forEach((m) => { m.setAttribute("aria-hidden", "true"); if ("inert" in m) m.inert = true; });
 $$("[data-menu-btn]").forEach((btn) => {
   const menu = $("#menu-" + btn.dataset.menuBtn);
   const item = btn.closest(".has-menu");
@@ -19,16 +26,14 @@ $$("[data-menu-btn]").forEach((btn) => {
   const anyOpen = () => $$(".mega.is-open").length > 0;
   btn.addEventListener("click", () => {
     const open = !menu.classList.contains("is-open");
-    $$(".mega").forEach((m) => m.classList.remove("is-open"));
-    $$("[data-menu-btn]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+closeAllMenus();
     if (open) setMenu(btn, menu, true);
   });
   item.addEventListener("mouseenter", () => {
     if (!fineHover.matches) return;
     clearTimeout(closeTimer);
     if (anyOpen()) { /* switch instantly, no re-delay */
-      $$(".mega").forEach((m) => m.classList.remove("is-open"));
-      $$("[data-menu-btn]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+closeAllMenus();
       setMenu(btn, menu, true);
     } else {
       openTimer = setTimeout(() => setMenu(btn, menu, true), 120);
@@ -45,12 +50,11 @@ $$("[data-menu-btn]").forEach((btn) => {
 });
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".has-menu")) {
-    $$(".mega").forEach((m) => m.classList.remove("is-open"));
-    $$("[data-menu-btn]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+closeAllMenus();
   }
 });
 $$(".mega a").forEach((a) => a.addEventListener("click", () => {
-  $$(".mega").forEach((m) => m.classList.remove("is-open"));
+  closeAllMenus();
   if (a.dataset.material) preselectMaterial(a.dataset.material);
 }));
 
@@ -78,6 +82,8 @@ window.matchMedia("(min-width: 861px)").addEventListener("change", (e) => {
 
 /* ---------- Header: transparent over scene, solid on scroll, hide down / return up ---------- */
 const siteHeader = $(".site-header");
+function syncHeaderHeight(){ document.documentElement.style.setProperty("--header-h", siteHeader.offsetHeight + "px"); }
+syncHeaderHeight(); window.addEventListener("resize", syncHeaderHeight);
 let lastY = window.scrollY;
 window.addEventListener("scroll", () => {
   const y = window.scrollY;
@@ -91,13 +97,17 @@ window.addEventListener("scroll", () => {
 
 /* ---------- Hero video: reduced motion holds the poster ---------- */
 const heroVideo = $("video.scene-media");
-if (heroVideo && reduceMotion.matches) { heroVideo.removeAttribute("autoplay"); heroVideo.pause(); }
+if (heroVideo && !reduceMotion.matches && fineHover.matches) {
+  heroVideo.preload = "auto"; heroVideo.load();
+  heroVideo.play().catch(() => { /* poster remains */ });
+}
 
 /* ---------- Gallery filter ---------- */
 $$(".filter").forEach((btn) => {
   btn.addEventListener("click", () => {
     $$(".filter").forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
     const f = btn.dataset.filter;
+    $(".gallery-grid").classList.toggle("is-filtered", f !== "all");
     $$(".tile").forEach((t) => {
       const show = f === "all" || t.dataset.type === f;
       if (show) {
@@ -218,13 +228,16 @@ photoInput.addEventListener("change", () => {
   if (!/^image\/(jpeg|png)$/.test(file.type)) return showError("photo", "Please choose a JPG or PNG photo.");
   if (file.size > 10 * 1024 * 1024) return showError("photo", "That photo is over 10 MB — please choose a smaller one.");
   state.photoName = file.name;
-  preview.src = URL.createObjectURL(file);
+  if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+  preview.dataset.objectUrl = URL.createObjectURL(file);
+  preview.src = preview.dataset.objectUrl;
   preview.hidden = false;
   dropText.textContent = "Photo attached: " + file.name;
   photoRemove.hidden = false;
 });
 photoRemove.addEventListener("click", () => {
   photoInput.value = ""; state.photoName = "";
+  if (preview.dataset.objectUrl) { URL.revokeObjectURL(preview.dataset.objectUrl); delete preview.dataset.objectUrl; }
   preview.hidden = true; preview.removeAttribute("src");
   dropText.textContent = "Add a photo — JPG or PNG, up to 10 MB";
   photoRemove.hidden = true;
@@ -281,10 +294,11 @@ function summaryHTML(editable) {
     block("How we reach you", 3, [["Name", state.name], ["Phone", state.phone], ["Email", state.email],
       ["Preferred contact", state.contact]]);
 }
-function bindEditButtons() {
-  $$("[data-edit]", drawer).forEach((b) =>
-    b.addEventListener("click", () => goToStep(Number(b.dataset.edit), true)));
-}
+drawer.addEventListener("click", (e) => {
+  const edit = e.target.closest("[data-edit]"), gotoBtn = e.target.closest("[data-goto]");
+  if (edit) goToStep(Number(edit.dataset.edit), true);
+  else if (gotoBtn) goToStep(Number(gotoBtn.dataset.goto), true);
+});
 
 /* Step navigation */
 function goToStep(n, moveFocus) {
@@ -311,13 +325,11 @@ function goToStep(n, moveFocus) {
       ? '<button type="button" data-goto="' + s + '">' + label + "</button>"
       : label) + "<em>" + (done ? "Done" : current ? "In progress" : "Pending") + "</em>";
   });
-  $$("[data-goto]", drawer).forEach((b) =>
-    b.addEventListener("click", () => goToStep(Number(b.dataset.goto), true)));
   /* Back icon lives in header, steps 2-4 only — never step 1, not on receipt */
   $("#backBtn").hidden = n < 2 || n > 4;
   $("#nextBtn").hidden = n === 5;
   $("#nextBtn").innerHTML = n === 4 ? "Request Free Estimate" : 'Continue<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
-  if (n === 4) { $("#summary").innerHTML = summaryHTML(true); bindEditButtons(); }
+  if (n === 4) { $("#summary").innerHTML = summaryHTML(true); }
   drawer.scrollTop = 0;
   if (moveFocus) $("#drawerTitle").focus({ preventScroll: true });
 }
