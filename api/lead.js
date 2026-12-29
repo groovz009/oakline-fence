@@ -14,7 +14,7 @@ const ALLOWED = {
   contact: ["Call", "Text", "Email"],
 };
 
-/* Best-effort in-memory rate limit (per warm instance): 5 leads / 10 min / IP. */
+/* Best-effort in-memory rate limit (per warm instance): 20 leads / 10 min / IP. */
 const hits = new Map();
 function rateLimited(ip) {
   const now = Date.now(), windowMs = 10 * 60 * 1000;
@@ -152,10 +152,10 @@ module.exports = async function handler(req, res) {
   if (!body || typeof body !== "object") return res.status(400).json({ ok: false, error: "Invalid payload." });
 
   /* Honeypot: real users never see/fill this field. */
-  if (clean(body.oak_hp_9x, 200)) return res.status(422).json({ ok: false, error: "Submission rejected." });
+  const hpFilled = !!clean(body.oak_hp_9x, 200); // mobile autofill can fill this; handled below
   /* Too-fast submit sanity (form opened timestamp from frontend). */
   const startedAt = Number(body.startedAt);
-  if (Number.isFinite(startedAt) && startedAt > 0 && Date.now() - startedAt < 2500) {
+  if (hpFilled && Number.isFinite(startedAt) && startedAt > 0 && Date.now() - startedAt < 2500) {
     return res.status(422).json({ ok: false, error: "Submission rejected." });
   }
 
