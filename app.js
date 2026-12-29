@@ -179,15 +179,36 @@ if (wordmark && !reduceMotion.matches && fineHover.matches) {
       letters.forEach((letter) => {
         const r = letter.getBoundingClientRect();
         const dist = Math.abs(wmX - (r.left + r.width / 2));
-        const lift = Math.max(0, 1 - dist / 220);
-        letter.style.setProperty("--lift", (lift * -14).toFixed(1) + "px");
-        letter.classList.toggle("is-lit", lift > 0.55);
+        const lift = Math.max(0, 1 - dist / 300);
+        letter.style.setProperty("--lift", (lift * -26).toFixed(1) + "px");
+        letter.classList.toggle("is-lit", lift > 0.5);
       });
     });
   });
   wordmark.addEventListener("pointerleave", () => {
     letters.forEach((letter) => { letter.style.removeProperty("--lift"); letter.classList.remove("is-lit"); });
   });
+}
+
+/* Christmas snow over the footer wordmark: solid dots, transform-only.
+   Fine pointer + motion OK only; reduced-motion / coarse stay still. */
+const footerSnow = $(".footer-snow");
+if (footerSnow && !reduceMotion.matches && fineHover.matches) {
+  const flakeCount = Math.min(90, Math.max(40, Math.round(window.innerWidth / 18)));
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < flakeCount; i++) {
+    const flake = document.createElement("i");
+    const size = 2 + Math.random() * 4;
+    flake.style.left = (Math.random() * 100).toFixed(2) + "%";
+    flake.style.width = size.toFixed(1) + "px";
+    flake.style.height = size.toFixed(1) + "px";
+    flake.style.setProperty("--drift", (Math.random() * 72 - 36).toFixed(0) + "px");
+    flake.style.setProperty("--flake-o", (0.35 + Math.random() * 0.55).toFixed(2));
+    flake.style.animationDuration = (7 + Math.random() * 7).toFixed(2) + "s";
+    flake.style.animationDelay = (-Math.random() * 14).toFixed(2) + "s";
+    frag.appendChild(flake);
+  }
+  footerSnow.appendChild(frag);
 }
 
 /* ---------- Reveal on scroll ---------- */

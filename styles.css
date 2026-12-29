@@ -662,17 +662,37 @@ main:focus{outline:none}
  .mega{display:none}
 }
 
-/* ===== Footer interactive wordmark (restored, refined) ===== */
-.footer-wordmark-wrap{margin-top:var(--s16);overflow:hidden}
-.footer-wordmark{display:flex;justify-content:space-between;width:100%;font-family:"Bricolage Grotesque",sans-serif;font-weight:500;font-size:clamp(52px,12.8vw,210px);line-height:.92;letter-spacing:-.02em;color:#fff;user-select:none;cursor:default}
-.footer-wordmark span{display:inline-block;transform:translateY(var(--lift,0px));transition:transform .35s var(--ease-out),color .25s var(--ease-out)}
-.footer-wordmark span:nth-child(-n+3){color:var(--yellow)}
-.footer-wordmark span.is-lit{color:var(--yellow)}
-.footer-wordmark span:nth-child(-n+3).is-lit{color:#fff}
-@media(hover:hover) and (pointer:fine){.footer-wordmark span:hover{color:var(--yellow)}.footer-wordmark span:nth-child(-n+3):hover{color:#fff}}
-.footer-clock{margin-top:var(--s4);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums}
+/* ===== Footer interactive wordmark: bigger, heavier, Christmas =====
+   Festive letters + twinkling light dot above each letter + falling snow.
+   Solid colours only. Reduced-motion / coarse pointers get a
+   still wordmark: dots stay, twinkle + snow off. */
+.footer-wordmark-wrap{position:relative;margin-top:var(--s16);overflow:hidden}
+.footer-wordmark{position:relative;z-index:1;display:flex;justify-content:space-between;width:100%;padding-top:.22em;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(64px,15vw,280px);line-height:.9;letter-spacing:-.03em;color:#fff;user-select:none;cursor:default}
+.footer-wordmark span{position:relative;display:inline-block;transform:translateY(var(--lift,0px));transition:transform .35s var(--ease-out),color .25s var(--ease-out),text-shadow .25s var(--ease-out)}
+/* Tasteful festive cycle on navy: warm gold / red / green / white */
+.footer-wordmark span:nth-child(4n+1){color:var(--yellow)}
+.footer-wordmark span:nth-child(4n+2){color:#E5484D}
+.footer-wordmark span:nth-child(4n+3){color:#3FA46A}
+.footer-wordmark span:nth-child(4n){color:#fff}
+/* Twinkling light above each letter */
+.footer-wordmark span::before{content:"";position:absolute;left:50%;top:-.16em;width:.055em;height:.055em;min-width:7px;min-height:7px;border-radius:50%;background:currentColor;transform:translateX(-50%);box-shadow:0 0 .06em currentColor;animation:footer-twinkle 1.6s ease-in-out infinite}
+.footer-wordmark span:nth-child(2)::before{animation-delay:.25s}
+.footer-wordmark span:nth-child(3)::before{animation-delay:.55s}
+.footer-wordmark span:nth-child(4)::before{animation-delay:.15s}
+.footer-wordmark span:nth-child(5)::before{animation-delay:.7s}
+.footer-wordmark span:nth-child(6)::before{animation-delay:.4s}
+.footer-wordmark span:nth-child(7)::before{animation-delay:.9s}
+@keyframes footer-twinkle{0%,100%{opacity:.25;transform:translateX(-50%) scale(.7)}50%{opacity:1;transform:translateX(-50%) scale(1.25)}}
+.footer-wordmark span.is-lit{text-shadow:0 0 .14em currentColor}
+@media(hover:hover) and (pointer:fine){.footer-wordmark span:hover{text-shadow:0 0 .14em currentColor}}
+/* Falling snow (flakes injected by JS, fine pointer + motion OK only) */
+.footer-snow{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.footer-snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:0;animation:footer-snowfall linear infinite;will-change:transform,opacity}
+@keyframes footer-snowfall{0%{transform:translate3d(0,-16px,0);opacity:0}8%{opacity:var(--flake-o,.8)}92%{opacity:var(--flake-o,.8)}100%{transform:translate3d(var(--drift,24px),460px,0);opacity:0}}
+.footer-clock{position:relative;z-index:1;margin-top:var(--s4);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums}
 .footer-meta{margin-top:var(--s8)}
-@media(prefers-reduced-motion:reduce){.footer-wordmark span{transition:none;transform:none}}
+@media(prefers-reduced-motion:reduce){.footer-wordmark span{transition:none;transform:none}.footer-wordmark span::before{animation:none;opacity:.9}.footer-snow{display:none}}
+@media(hover:none),(pointer:coarse){.footer-wordmark span::before{animation:none;opacity:.9}.footer-snow{display:none}}
 
 /* ===== Caption defects: tall/wide bento + gallery =====
    Parallax scale(1.12) expands tall images ~6% past their box into the
