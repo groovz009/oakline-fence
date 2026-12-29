@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 120" role="img" aria-label="OakLine Fence">
+<path fill-rule="evenodd" fill="#0A1633" d="M48 4 10 28v64l38 24 32-18V22ZM48 27 29 39v42l19 12 11-9V36Z"/>
+<path fill="#FFC800" d="M95 4l11 10v101H86V14Z"/>
+<path fill="#FFC800" d="M106 50 136 16v34l-20 18Z"/>
+<path fill="#FFC800" d="M103 60l17 12 30 28h-24L103 78Z"/>
+<path fill="#0A1633" d="M86 76h20v24h56l-14 16H86Z"/>
+<path fill="#FFC800" d="M60 116l24-14v14Z"/>
+<circle cx="96" cy="68" r="4.5" fill="#0A1633"/>
+<text x="178" y="66" font-family="Bricolage Grotesque, sans-serif" font-size="43" font-weight="800" letter-spacing="1"><tspan fill="#FFC800">OAK</tspan><tspan fill="#0A1633">LINE</tspan></text>
+<text x="252" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="600" letter-spacing="12" fill="#0A1633">FENCE</text>
+</svg>
