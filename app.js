@@ -120,6 +120,7 @@ $$(".filter").forEach((btn) => {
     $$(".filter").forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
     const f = btn.dataset.filter;
     const shown = $$(".tile").filter((t) => f === "all" || t.dataset.type === f).length;
+    const gc=$("#galleryCounter"); if(gc) gc.textContent = shown + " / " + $$(".tile").length + " installs";
     $("#galleryStatus").textContent = "Showing " + shown + (shown === 1 ? " fence" : " fences") + (f === "all" ? "" : " of type " + btn.textContent.trim()) + ".";
     $(".gallery-grid").classList.toggle("is-filtered", f !== "all");
     $$(".tile").forEach((t) => {
