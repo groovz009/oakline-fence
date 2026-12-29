@@ -79,8 +79,8 @@ module.exports = async function handler(req, res) {
   const { lead, errors } = validate(body);
   if (Object.keys(errors).length) return res.status(400).json({ ok: false, errors });
 
-  const portalId = process.env.HUBSPOT_PORTAL_ID;
-  const formGuid = process.env.HUBSPOT_FORM_GUID;
+  const portalId = process.env.HUBSPOT_PORTAL_ID || "148607665";
+  const formGuid = process.env.HUBSPOT_FORM_GUID || "4d6ec432-2310-448c-acc6-1b5b0216e0b1";
   if (!portalId || !formGuid) {
     return res.status(501).json({ ok: false, configured: false, error: "Lead backend not configured." });
   }
@@ -116,7 +116,7 @@ module.exports = async function handler(req, res) {
 
   try {
     const upstream = await fetch(
-      "https://api.hsforms.com/submissions/v3/integration/submit/" +
+      "https://api-eu1.hsforms.com/submissions/v3/integration/submit/" +
         encodeURIComponent(portalId) + "/" + encodeURIComponent(formGuid),
       {
         method: "POST",
