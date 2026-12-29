@@ -1,5 +1,5 @@
 /* OakLine x Moooi — midnight showroom, cream plinth. */
-:root{--navy:#0A1633;--yellow:#FFC800;--paper:#ffffff;--plinth:#f7f4ef;--mist:#f3f3f3;--line:#e6e6e6;--ink:#1f1f1f;--muted:#757575;--slate:#4c4c4c;--gold:#8A6400;--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);--max:1422px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--s10:40px;--s12:48px;--s14:56px;--s16:64px;--s18:72px;--s22:88px; --gutter:clamp(22px,4vw,56px);--gap:clamp(84px,9vw,132px); --edge:max(var(--gutter),calc((100vw - var(--max))/2 + var(--gutter))); --t-caption:12px;--t-meta:12px;--t-body:16px;--t-lead:17px;--t-card:21px;--t-h2:clamp(32px,3.4vw,48px);--t-scene:clamp(44px,5.4vw,77px);}
+:root{--navy:#0A1633;--yellow:#FFC800;--paper:#ffffff;--plinth:#f7f4ef;--mist:#f3f3f3;--line:#e6e6e6;--ink:#1f1f1f;--muted:#5c5c5c;--slate:#4c4c4c;--gold:#8A6400;--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);--max:1422px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--s10:40px;--s12:48px;--s14:56px;--s16:64px;--s18:72px;--s22:88px; --gutter:clamp(22px,4vw,56px);--gap:clamp(84px,9vw,132px); --edge:max(var(--gutter),calc((100vw - var(--max))/2 + var(--gutter))); --t-caption:12px;--t-meta:12px;--t-body:16px;--t-lead:17px;--t-card:21px;--t-h2:clamp(32px,3.4vw,48px);--t-scene:clamp(44px,5.4vw,77px);}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.5;overflow-x:clip}
@@ -350,7 +350,7 @@ fieldset.has-error legend,.field.has-error label{color:#b3261e}
 .hero .scene-copy{margin-top:12vh}
 .site-header{position:fixed;top:0;left:0;right:0;background:#fff;color:var(--navy);box-shadow:0 1px 0 var(--mist)}
 .site-header .logo,.site-header .nav-links a,.site-header .nav-cta{color:var(--navy)}
-body{padding-top:72px}
+body{padding-top:var(--header-h,112px)}
 /* mega menu bigger, breathing room */
 .mega{width:min(1240px,94vw);grid-template-columns:1fr 1fr 1fr 300px;gap:56px;padding:56px}
 .mega-col a{padding:12px 0;font-size:17px}
@@ -363,7 +363,7 @@ body{padding-top:72px}
 :root{--edge:clamp(24px,5vw,96px);--gap:clamp(96px,10vw,160px);--t-h2:clamp(36px,4vw,60px);--t-scene:clamp(48px,6.2vw,92px)}
 html,body{width:100%}
 main,section,.site-footer{width:100%}
-.scene{width:100vw;min-height:calc(100svh - 72px)}
+.scene{width:100vw;min-height:calc(100svh - var(--header-h,112px))}
 .final-scene{min-height:100svh}
 .catalogue{padding-inline:var(--edge)}
 .split{margin-inline:0;width:100vw;min-height:78svh}
@@ -783,3 +783,8 @@ main:focus{outline:none}
 .chat-quick,.chat-quick-label{transition:opacity .25s var(--ease-out),transform .25s var(--ease-out),max-height .25s var(--ease-out),margin .25s var(--ease-out);overflow:hidden}
 .chat-quick.is-gone,.chat-quick-label.is-gone{opacity:0;transform:translateY(6px);max-height:0;margin:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.chat-quick,.chat-quick-label{transition:none}}
+
+/* Refero fixes + hero scale */
+.hero h1{font-size:clamp(56px,7vw,104px);line-height:1.02}
+.hero-desc{margin:16px auto 26px;max-width:620px;font-family:"Source Serif 4",serif;font-size:19px;line-height:1.55;color:#fff;text-align:center}
+@media(max-width:640px){.hero-desc{font-size:17px;margin-top:12px}}
