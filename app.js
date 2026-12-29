@@ -348,8 +348,9 @@ $$(".chips").forEach((group) => {
 /* Photo upload */
 const photoInput = $("#photo"), preview = $("#photoPreview"),
       dropText = $("#dropzoneText"), photoRemove = $("#photoRemove");
+let photoFile = null;
 function clearPhoto() {
-  photoInput.value = ""; state.photoName = "";
+  photoInput.value = ""; state.photoName = ""; photoFile = null;
   if (preview.dataset.objectUrl) { URL.revokeObjectURL(preview.dataset.objectUrl); delete preview.dataset.objectUrl; }
   preview.hidden = true; preview.removeAttribute("src");
   dropText.textContent = "Add a photo — JPG or PNG, up to 10 MB";
@@ -360,12 +361,12 @@ function handlePhoto(file) {
   if (!file) return;
   if (!/^image\/(jpeg|png)$/.test(file.type)) { clearPhoto(); return showError("photo", "Please choose a JPG or PNG photo."); }
   if (file.size > 10 * 1024 * 1024) { clearPhoto(); return showError("photo", "That photo is over 10 MB — please choose a smaller one."); }
-  state.photoName = file.name;
+  state.photoName = file.name; photoFile = file;
   if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
   preview.dataset.objectUrl = URL.createObjectURL(file);
   preview.src = preview.dataset.objectUrl;
   preview.hidden = false;
-  dropText.textContent = "Photo selected: " + file.name + " (filename only — not uploaded)";
+  dropText.textContent = "Photo selected: " + file.name;
   photoRemove.hidden = false;
 }
 photoInput.addEventListener("change", () => handlePhoto(photoInput.files[0]));
@@ -374,6 +375,29 @@ const dropzone = $("#dropzone");
 ["dragenter", "dragover"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("is-drag"); }));
 ["dragleave", "drop"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("is-drag"); }));
 dropzone.addEventListener("drop", (e) => handlePhoto(e.dataTransfer.files[0]));
+/* Resize/compress before sending: max 1600px, JPEG 0.82, base64 payload. */
+function compressPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      resolve({
+        photoData: dataUrl.split(",")[1] || "",
+        photoName: file.name.replace(/\.[^.]+$/, "") + ".jpg",
+        photoType: "image/jpeg",
+      });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("photo decode failed")); };
+    img.src = url;
+  });
+}
 
 /* Validation */
 function showError(key, msg) {
@@ -439,7 +463,7 @@ function summaryHTML(editable) {
     "</header><dl>" + rows(pairs) + "</dl></div>";
   return block("Your fence", 1, [["Project", state.project], ["Fence type", state.material], ["Property", state.property]]) +
     block("Your property", 2, [["Address", state.address], ["Length", state.length || "Not specified"],
-      ["Timeline", state.timing || "Not specified"], ["Photo", state.photoName ? state.photoName + " (filename only — not uploaded)" : "No photo"]]) +
+      ["Timeline", state.timing || "Not specified"], ["Photo", state.photoName || "No photo"]]) +
     block("How we reach you", 3, [["Name", state.name], ["Phone", fmtPhone(state.phone)], ["Email", state.email],
       ["Preferred contact", state.contact]]);
 }
@@ -520,7 +544,7 @@ $("#estimateForm").addEventListener("submit", (e) => {
     btn.disabled = false; $("#backBtn").disabled = false; $("#drawerClose").disabled = false;
     btn.textContent = "Request Free Estimate";
   };
-  const showReceipt = (demo) => {
+  const showReceipt = (demo, photoUploaded) => {
     const first = state.name.split(" ")[0] || "there";
     const how = { Call: "call you", Text: "text you", Email: "email you" }[state.contact] || "contact you";
     $("#successTitle").textContent = demo
@@ -532,24 +556,35 @@ $("#estimateForm").addEventListener("submit", (e) => {
         state.material.toLowerCase() + " fence. Your written quote follows the visit — no pressure, no hidden fees.";
     $("#successNote").textContent = demo
       ? "Simulated in your browser — not sent. See HUBSPOT-SETUP.md to connect the real CRM."
-      : "Sent to OakLine. Photo note: only the photo filename was recorded — the photo itself was not uploaded.";
+      : "Sent to OakLine." + (photoUploaded ? " Your photo was received." : state.photoName ? " We could not attach your photo this time — we will ask for it when we reply." : "");
     $("#successSummary").innerHTML = summaryHTML(false);
     $$("input, .chip, #photoRemove", drawer).forEach((el) => { el.disabled = true; });
     goToStep(5, true);
   };
-  fetch("/api/lead", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      ...state,
-      consent: $("#consent").checked,
-      oak_hp_9x: $("#companyWebsite") ? $("#companyWebsite").value : "",
-      startedAt: formStartedAt,
-      pageUri: window.location.href,
-    }),
-  }).then(async (res) => {
+  (async () => {
+    let photo = {};
+    if (photoFile) {
+      try { photo = await compressPhoto(photoFile); } catch { photo = {}; }
+    }
+    return fetch("/api/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...state,
+        ...photo,
+        consent: $("#consent").checked,
+        oak_hp_9x: $("#companyWebsite") ? $("#companyWebsite").value : "",
+        startedAt: formStartedAt,
+        pageUri: window.location.href,
+      }),
+    });
+  })().then(async (res) => {
     finishSending();
-    if (res.ok) return showReceipt(false);
+    if (res.ok) {
+      let data = {};
+      try { data = await res.json(); } catch {}
+      return showReceipt(false, data.photoUploaded === true);
+    }
     if (res.status === 501) return showReceipt(true);
     let msg = "Something went wrong sending your request. Please check your connection and tap Request Free Estimate to retry.";
     try { const data = await res.json(); if (data && data.error) msg = data.error + " Please retry."; } catch {}
@@ -583,7 +618,7 @@ const CHAT_ANSWERS = [
   [/wood|cedar|vinyl|aluminum|aluminium|chain|material|style/,
    "Four materials on this demo: wood privacy (from $8,450), vinyl privacy (from $12,359, most chosen), aluminum ornamental (from $14,900) and chain link (from $4,650). Not sure? Pick “Not sure yet” in the form."],
   [/gate|photo|picture|yard/,
-   "Gates are part of the estimate — mention yours in the form. You can also select a yard photo in step 2 — for now only its filename is recorded, the photo itself is not uploaded. No photo is no problem, we measure on site."],
+   "Gates are part of the estimate — mention yours in the form. You can also add a yard photo in step 2 — it helps us quote faster. No photo is no problem, we measure on site."],
   [/phone|call|contact|email|human|person|agent/,
    "This is a demo assistant, not a live agent. The fastest real route is the free estimate form — replies come within 1 business day. Demo phone on this site: (919) 555-0142."],
   [/hi|hello|hey|morning|afternoon/,

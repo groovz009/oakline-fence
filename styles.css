@@ -795,3 +795,109 @@ main:focus{outline:none}
 
 .logo-svg{height:72px}
 @media(max-width:640px){.logo-svg{height:58px}}
+
+/* ===== Mobile responsiveness audit: cards, images, text (<=860 only) ===== */
+@media(max-width:860px){
+ html,body{overflow-x:clip;max-width:100%}
+ .scene,.split{width:100%}
+ .split-copy{padding:48px 24px}
+ .split-copy h2{font-size:clamp(34px,8vw,48px)}
+ .editorial-media img,.bento-cell img{object-fit:cover}
+ .footer-region{min-height:44px}
+ .cap-price,.price-tag,.spec-rows dt,.summary-block dt,.bento-note .cap-title,.bento-cell .cap-title{font-size:12px}
+ .chat-eyebrow{font-size:12px}
+ .chat-head p{font-size:14px}
+}
+@media(max-width:640px){
+ :root{--edge:20px;--gap:72px}
+ .site-header{padding-inline:20px;gap:12px}
+ .scene{min-height:calc(100svh - var(--header-h,96px))}
+ .scene-copy{padding:72px 20px 64px;gap:18px;width:100%}
+ .hero .scene-copy{gap:6px;margin-top:6vh}
+ .hero h1{font-size:clamp(38px,11.5vw,52px);line-height:1.05}
+ .scene-copy h2{font-size:clamp(34px,10vw,46px);line-height:1.08}
+ .hero-desc{font-size:16px;max-width:34ch;margin-top:8px}
+ .film-pill{max-width:100%;white-space:normal;text-align:center;line-height:1.3;padding-block:12px}
+ .catalogue{padding-inline:20px}
+ .cat-head{margin-bottom:36px}
+ .cat-heading,.cat-head h2,.editorial-copy h2{font-size:clamp(30px,8.6vw,38px);line-height:1.12}
+ .serif{font-size:16px;line-height:1.6}
+ .rail-section{padding-top:48px}
+ .rail,.gallery-grid,.area-grid,.review-grid,.bento-media{gap:16px}
+ .rail-tile .plinth img,.area-tile .plinth img,.tile img,.bento-cell img,
+ .rail-tile.bento-feature .plinth img{aspect-ratio:4/3;object-fit:cover}
+ .rail-tile .cap-title,.area-tile .cap-title{font-size:18px;line-height:1.3}
+ .cap-meta{font-size:12px;line-height:1.45}
+ .bento-cell figcaption{flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px}
+ .bento-note{padding:24px 20px}
+ .bento-note-num{font-size:40px}
+ .bento-note .cap-meta{font-size:14px;max-width:none}
+ .editorial{gap:28px}
+ .editorial-media img{aspect-ratio:4/3}
+ .price-grid{grid-template-columns:minmax(0,1fr)}
+ .plinth-card{padding:36px 20px 24px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .price-tag{left:20px}
+ .plinth-card .plinth img{aspect-ratio:4/3;object-fit:cover}
+ .plinth-card .cap-title{font-size:23px}
+ .plinth-card .cap-meta{font-size:14px}
+ .price-line strong{font-size:40px}
+ .spec-rows>div{grid-template-columns:104px minmax(0,1fr);gap:16px}
+ .spec-rows dd{font-size:15px}
+ .spec-small>div{grid-template-columns:84px minmax(0,1fr)}
+ .split-copy{padding:44px 20px}
+ .split-copy p{font-size:16px}
+ .split-media img{aspect-ratio:4/3}
+ .filter-row{gap:8px;margin-bottom:32px;justify-content:flex-start}
+ .filter{padding:0 16px;font-size:14px}
+ .review{padding:24px 20px;gap:20px}
+ .review .serif{font-size:17px}
+ .review-feature .serif{font-size:20px}
+ .acc-btn{font-size:20px;min-height:64px;gap:16px}
+ .acc-panel p{font-size:15px}
+ .site-footer{padding:48px 20px 28px}
+ .footer-cols{gap:28px}
+ .footer-cols a,.footer-contact a{font-size:20px;min-height:44px}
+ .footer-contact span{font-size:15px}
+ .footer-wordmark-wrap{margin-top:48px}
+ .footer-wordmark{font-size:13.2vw;letter-spacing:-.04em}
+ .footer-clock{font-size:12px;line-height:1.5}
+ .mobile-menu{padding:16px 20px 20px;max-height:calc(100dvh - var(--header-h,96px));overflow-y:auto}
+ .mobile-menu a{font-size:18px}
+ .drawer{width:100vw;padding-inline:20px}
+ .drawer-head h2{font-size:25px;line-height:1.15}
+ .step-status{gap:6px}
+ .step-status li{font-size:12px;letter-spacing:.02em;line-height:1.3}
+ .chip{padding:8px 16px;font-size:15px}
+ .summary-block{padding:20px 16px}
+ .chat-panel{max-height:min(82dvh,calc(100dvh - 96px))}
+ .chat-msg{font-size:15px}
+ .chat-quick button{font-size:14px;padding:8px 14px}
+}
+@media(max-width:430px){
+ .spec-rows>div{grid-template-columns:92px minmax(0,1fr);gap:12px}
+ .plinth-card .spec-rows>div{grid-template-columns:84px minmax(0,1fr)}
+ .price-line{gap:8px}
+ .btn{padding-inline:18px;font-size:15px;white-space:normal;text-align:center;line-height:1.3}
+ .footer-top{align-items:flex-start}
+ .chat-head{gap:12px;padding:16px}
+ .chat-avatar{width:42px;height:42px;font-size:21px}
+ .chat-head h2{font-size:21px}
+ .chat-log{padding:16px 12px}
+ .chat-foot{padding-inline:12px}
+}
+@media(max-width:360px){
+ :root{--edge:16px}
+ .catalogue,.site-footer{padding-inline:16px}
+ .scene-copy{padding-inline:16px}
+ .hero h1{font-size:37px}
+ .split-copy{padding-inline:16px}
+ .plinth-card{padding-inline:16px}
+ .price-tag{left:16px}
+ .spec-rows>div,.plinth-card .spec-rows>div{grid-template-columns:minmax(0,1fr);gap:2px}
+ .spec-rows dd,.plinth-card .spec-rows dd{text-align:left}
+ .step-status li{font-size:12px}
+ .drawer{padding-inline:16px}
+ .drawer-head,.step-status,.drawer-foot{margin-inline:-16px;padding-inline:16px}
+ .summary-block{padding:16px 12px}
+ .chat-fab{width:54px;height:54px}
+}

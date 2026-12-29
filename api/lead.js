@@ -1,5 +1,7 @@
 /* OakLine estimate lead -> HubSpot Forms API (free CRM).
-   Env: HUBSPOT_PORTAL_ID, HUBSPOT_FORM_GUID (see HUBSPOT-SETUP.md).
+   Env: HUBSPOT_PORTAL_ID, HUBSPOT_FORM_GUID, optional
+   HUBSPOT_PRIVATE_TOKEN for yard-photo upload to HubSpot Files
+   (see HUBSPOT-SETUP.md). Without the token the lead still sends.
    Unconfigured returns 501 so the frontend can show a clearly
    labelled simulated demo receipt instead of pretending a lead sent. */
 
@@ -38,6 +40,8 @@ function validate(body) {
     email: clean(body.email, 160).toLowerCase(),
     contact: clean(body.contact, 20),
     photoName: clean(body.photoName, 200),
+    photoType: clean(body.photoType, 40),
+    photoData: typeof body.photoData === "string" ? body.photoData : "",
     pageUri: clean(body.pageUri, 500),
     consent: body.consent === true,
   };
@@ -50,6 +54,17 @@ function validate(body) {
   if (!/^(?:1)?\d{10}$/.test(lead.phone.replace(/\D/g, ""))) errors.phone = "10-digit phone required.";
   if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(lead.email)) errors.email = "Valid email required.";
   if (!lead.consent) errors.consent = "Consent required.";
+  if (lead.photoData) {
+    if (lead.photoData.length > 4 * 1024 * 1024) errors.photo = "Photo too large.";
+    else if (!/^[A-Za-z0-9+/=\s]+$/.test(lead.photoData)) errors.photo = "Photo data invalid.";
+    else {
+      const head = Buffer.from(lead.photoData.slice(0, 64), "base64");
+      const jpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+      const png = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
+      if (!jpeg && !png) errors.photo = "Photo must be JPG or PNG.";
+      else lead.photoType = jpeg ? "image/jpeg" : "image/png";
+    }
+  }
   if (lead.pageUri && !/^https?:\/\//.test(lead.pageUri)) lead.pageUri = "";
   return { lead, errors };
 }
@@ -94,13 +109,44 @@ function scoreLead(lead) {
   return { score, grade, sla, lines, inArea, zip };
 }
 
+/* Upload yard photo to HubSpot Files. Returns public-not-indexable URL
+   or null. Token/base64 are never logged. */
+async function uploadPhoto(lead) {
+  const token = process.env.HUBSPOT_PRIVATE_TOKEN;
+  if (!lead.photoData || !token) return null;
+  try {
+    const ext = lead.photoType === "image/png" ? ".png" : ".jpg";
+    const base = (lead.photoName || "yard-photo").replace(/\.[^.]*$/, "")
+      .replace(/[^A-Za-z0-9-_]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "yard-photo";
+    const filename = base + "-" + Date.now() + ext;
+    const form = new FormData();
+    form.append("file", new Blob([Buffer.from(lead.photoData, "base64")], { type: lead.photoType }), filename);
+    form.append("folderPath", "/oakline-leads");
+    form.append("options", JSON.stringify({ access: "PUBLIC_NOT_INDEXABLE", overwrite: false }));
+    const upstream = await fetch("https://api-eu1.hubapi.com/files/v3/files", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+      body: form,
+    });
+    if (!upstream.ok) {
+      console.error("HubSpot photo upload failed", upstream.status);
+      return null;
+    }
+    const data = await upstream.json().catch(() => ({}));
+    return data.url || data.defaultHostingUrl || null;
+  } catch (err) {
+    console.error("HubSpot photo upload error", err && err.message);
+    return null;
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method not allowed." });
 
   let body = req.body;
   if (typeof body === "string") {
-    if (body.length > 20000) return res.status(413).json({ ok: false, error: "Payload too large." });
+    if (body.length > 4 * 1024 * 1024 + 20000) return res.status(413).json({ ok: false, error: "Payload too large." });
     try { body = JSON.parse(body); } catch { return res.status(400).json({ ok: false, error: "Invalid JSON." }); }
   }
   if (!body || typeof body !== "object") return res.status(400).json({ ok: false, error: "Invalid payload." });
@@ -126,6 +172,8 @@ module.exports = async function handler(req, res) {
   }
 
   const parts = lead.name.split(/\s+/);
+  const photoUrl = await uploadPhoto(lead);
+  const photoUploaded = Boolean(photoUrl);
   const scoring = scoreLead(lead);
   const message = [
     "[" + scoring.grade + " " + scoring.score + "/100] OakLine free estimate request",
@@ -140,7 +188,11 @@ module.exports = async function handler(req, res) {
     "Approximate length: " + (lead.length || "Not specified"),
     "Timeline: " + (lead.timing || "Not specified"),
     "Preferred contact: " + lead.contact,
-    "Photo filename (not uploaded): " + (lead.photoName || "No photo selected"),
+    photoUrl
+      ? "Photo: " + photoUrl
+      : lead.photoData
+        ? "Photo: " + (lead.photoName || "yard photo") + " (upload not configured/failed)"
+        : "Photo: No photo selected",
     "Consent: Agreed to be contacted about this estimate.",
   ].join("\n");
 
@@ -186,7 +238,7 @@ module.exports = async function handler(req, res) {
       console.error("HubSpot submit failed", upstream.status, await upstream.text().catch(() => ""));
       return res.status(502).json({ ok: false, configured: true, error: "CRM submission failed. Please retry." });
     }
-    return res.status(200).json({ ok: true, configured: true, grade: scoring.grade, score: scoring.score });
+    return res.status(200).json({ ok: true, configured: true, grade: scoring.grade, score: scoring.score, photoUploaded });
   } catch (err) {
     console.error("HubSpot submit error", err);
     return res.status(502).json({ ok: false, configured: true, error: "CRM submission failed. Please retry." });
