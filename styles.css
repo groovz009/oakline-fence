@@ -584,3 +584,80 @@ a{text-underline-offset:3px}
 main:focus{outline:none}
 .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 @media(max-width:560px){:root{--t-h2:clamp(32px,9vw,40px)}}
+
+/* ===== Card + label alignment audit: no overlap, captions in flow ===== */
+/* Root cause: fixed bento row heights + height:100% images made image area
+   equal full card height, pushing title/meta captions into the row below.
+   Images now fill only the image area; captions sit in flow beneath. */
+.rail-tile,.area-tile,.tile,.bento-cell,.plinth-card,.review,.bento-note,.mega-feature{min-width:0}
+.cap-title,.cap-meta,.mega-col a,.mega-col a small,.spec-rows dt,.spec-rows dd,
+.footer-cols a,.footer-contact a,.acc-btn span,.price-line,.bento-note .cap-meta{overflow-wrap:anywhere}
+/* rail + areas: plinth is the image area, photo inset by plinth padding */
+.rail-tile .plinth,.area-tile .plinth{position:relative;overflow:hidden;height:auto;min-height:0;margin-bottom:var(--s3)}
+.rail-tile .plinth img,.area-tile .plinth img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);aspect-ratio:auto;object-fit:cover}
+.rail-tile,.area-tile{grid-template-rows:minmax(0,1fr) auto auto;align-content:stretch}
+.rail-tile .cap-title,.area-tile .cap-title,.rail-tile .cap-meta,.area-tile .cap-meta{text-align:left;justify-content:flex-start;min-height:0;line-height:1.35}
+/* gallery: caption strip reserved in flow, photo ends above it */
+.gallery-grid:not(.is-filtered) .tile{position:relative;overflow:hidden}
+.gallery-grid:not(.is-filtered) .tile img{position:absolute;inset:0 0 60px 0;width:100%;height:calc(100% - 60px);aspect-ratio:auto;object-fit:cover}
+.tile figcaption{min-height:60px;align-content:start;background:var(--paper);position:relative;z-index:1;margin-top:auto}
+.tile .cap-title,.tile .cap-meta{text-align:left;justify-content:flex-start;min-height:0;line-height:1.35}
+.gallery-grid.is-filtered .tile img{position:static;height:auto;aspect-ratio:4/3}
+.gallery-grid.is-filtered .tile figcaption{min-height:0}
+/* editorial bento cells: same caption-strip pattern */
+.bento-cell{position:relative;overflow:hidden}
+.bento-cell img{position:absolute;inset:0 0 48px 0;width:100%;height:calc(100% - 48px);aspect-ratio:auto;object-fit:cover}
+.bento-cell figcaption{min-height:48px;align-items:center;flex-wrap:wrap;row-gap:2px;position:relative;z-index:1;margin-top:auto}
+.bento-cell .cap-title{flex:none;text-align:left;justify-content:flex-start}
+.bento-cell .cap-meta{text-align:left}
+/* note cells fit their fixed row: tighter padding + numeral */
+.bento-media .bento-note,.area-grid .bento-note{padding:var(--s6);justify-content:center;overflow:hidden}
+.bento-media .bento-note-num,.area-grid .bento-note-num{font-size:clamp(36px,3vw,48px)}
+.bento-note .cap-title,.bento-note .cap-meta{line-height:1.4}
+/* pricing: badge clear of image, titles reserve two lines, no hover overlap */
+.plinth-card{padding-top:calc(var(--s8) + 18px)}
+.price-tag{top:12px;left:var(--s6);max-width:calc(100% - var(--s6) * 2);white-space:normal;line-height:1.3}
+.plinth-card .cap-title{min-height:calc(2 * 1.25em);align-items:flex-start;line-height:1.25}
+.plinth-card .cap-meta{min-height:calc(2 * 1.45em);line-height:1.45}
+.plinth-card .plinth{overflow:hidden}
+.plinth-card .plinth img{height:auto;aspect-ratio:1}
+.price-line{flex-wrap:wrap}
+.spec-rows>div{align-items:baseline}
+.spec-rows dt,.spec-rows dd{min-width:0;line-height:1.45}
+@media(hover:hover) and (pointer:fine){.plinth-card:hover{transform:none}}
+/* reviews: quote + attribution baseline, rating cell aligned */
+.review{grid-template-rows:minmax(0,1fr) auto}
+.review footer{gap:2px}
+.review .cap-title,.review .cap-meta{min-height:0;line-height:1.4;text-align:left;justify-content:flex-start}
+.review-rating{justify-content:center}
+/* mega menu centred on viewport, feature card content in flow */
+.mega{position:fixed;top:calc(72px + 12px);left:50%;max-height:calc(100svh - 96px);overflow-y:auto}
+.mega-col a{line-height:1.4}
+.mega-col a small{line-height:1.45;margin-top:2px}
+.mega-feature .btn{white-space:normal;text-align:center;line-height:1.35;height:auto;padding-block:12px}
+.mega-feature p{line-height:1.55}
+/* FAQ: question wraps clear of chevron */
+.acc-btn span{min-width:0;line-height:1.3}
+.acc-panel p{line-height:1.65}
+/* footer: long email/links wrap inside column, tops aligned */
+.footer-cols>*{min-width:0}
+.footer-cols a,.footer-contact a,.footer-contact span{line-height:1.3}
+.footer-top{gap:var(--s4);flex-wrap:wrap}
+.footer-region{white-space:normal;line-height:1.35;height:auto;padding-block:10px;text-align:left}
+/* scene caption never collides with copy */
+.scene-caption{max-width:min(70vw,520px);line-height:1.5;right:28px}
+.scene-copy{max-width:100%}
+/* header squeeze guard */
+.nav-link{white-space:nowrap}
+@media(max-width:640px){
+ /* auto rows: photos back in flow with aspect ratio, captions below */
+ .rail-tile .plinth img,.area-tile .plinth img,.bento-cell img,
+ .gallery-grid:not(.is-filtered) .tile img{position:static;width:100%;height:auto;aspect-ratio:4/3}
+ .rail-tile.bento-feature .plinth img{aspect-ratio:1}
+ .rail-tile .plinth,.area-tile .plinth{padding:8px}
+ .tile figcaption,.bento-cell figcaption{min-height:0}
+ .bento-cell figcaption{margin-top:0}
+ .scene-caption{left:20px;right:20px;bottom:16px;max-width:none}
+ .plinth-card .cap-title,.plinth-card .cap-meta{min-height:0}
+ .mega{display:none}
+}
