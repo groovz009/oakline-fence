@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OakLine Fence — Fence Installation in Raleigh, NC</title>
 <meta name="description" content="Fence installation in Raleigh, Cary and Wake Forest. Free on-site estimate, written quote, reply within 1 business day.">
+<meta name="theme-color" content="#0A1633">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,300&display=swap" rel="stylesheet">
@@ -16,7 +17,7 @@
   <a class="logo" href="#top" aria-label="OakLine Fence home"><span class="logo-oak">OAK</span>LINE<span class="logo-dot">.</span></a>
   <nav class="main-nav" aria-label="Main navigation">
     <div class="nav-item has-menu">
-      <button class="nav-link" aria-expanded="false" aria-haspopup="true" data-menu-btn="services">Services <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="nav-link" aria-expanded="false" aria-haspopup="true" data-menu-btn="services" aria-controls="menu-services">Services <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="mega" id="menu-services" aria-label="Services menu">
         <div class="mega-col"><p class="mega-eyebrow">Install a fence</p>
           <a href="#pricing" data-material="Wood">Wood privacy <small>Classic boards, stained or natural</small></a>
@@ -31,14 +32,14 @@
           <a href="#areas">Commercial fencing <small>Properties, HOAs, facilities</small></a>
           <a href="#faq">Permits &amp; HOA <small>We help with approvals</small></a>
           <a href="#reviews">Homeowner reviews <small>4.9 average rating</small></a></div>
-        <aside class="mega-feature"><h3>Free on-site estimate</h3>
+        <aside class="mega-feature"><p class="mega-feature-title">Free on-site estimate</p>
           <p>Written quote before any work begins. Raleigh, Cary, Wake Forest.</p>
           <button class="btn btn-navy" data-open-drawer>Get your free estimate</button>
           <p class="mega-note">Reply within 1 business day</p></aside>
       </div>
     </div>
     <div class="nav-item has-menu">
-      <button class="nav-link" aria-expanded="false" aria-haspopup="true" data-menu-btn="areas">Service Areas <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="nav-link" aria-expanded="false" aria-haspopup="true" data-menu-btn="areas" aria-controls="menu-areas">Service Areas <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="mega" id="menu-areas" aria-label="Service areas menu">
         <div class="mega-col"><p class="mega-eyebrow">Raleigh, NC</p>
           <a href="#areas">Fence installation <small>Wood, vinyl, aluminum, chain link</small></a>
@@ -52,7 +53,7 @@
           <a href="#areas">Fence installation <small>Garden, pool and privacy fences</small></a>
           <a href="#gallery">Wood &amp; vinyl privacy <small>Recent Wake Forest installs</small></a>
           <a href="#faq">Repair <small>Gates and damaged sections</small></a></div>
-        <aside class="mega-feature"><h3>Free estimate in your area</h3>
+        <aside class="mega-feature"><p class="mega-feature-title">Free estimate in your area</p>
           <p>Don't see your town? We serve nearby communities — ask in the estimate form.</p>
           <button class="btn btn-navy" data-open-drawer>Get your free estimate</button>
           <p class="mega-note">Reply within 1 business day</p></aside>
@@ -68,19 +69,19 @@
     <button class="burger" id="burger" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
   </div>
 </header>
-<div class="mobile-menu" id="mobileMenu" hidden>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation" hidden>
   <a href="#pricing">Services</a><a href="#areas">Service Areas</a><a href="#pricing">Pricing</a>
   <a href="#reviews">Reviews</a><a href="#faq">FAQ</a>
   <button class="btn btn-navy" data-open-drawer>Get your free estimate</button>
-</div>
+</nav>
 
-<main id="main">
+<main id="main" tabindex="-1">
 <!-- SCENE: HERO -->
-<section class="scene hero">
+<section class="scene hero" aria-labelledby="hero-h">
   <img class="scene-media" data-parallax="0.06" src="assets/hero-dusk.jpg" width="1920" height="1080" fetchpriority="high" decoding="async" alt="Cedar privacy fence with warm uplights at dusk in a Raleigh backyard">
   <div class="scene-copy reveal-target">
     <p class="eyebrow eyebrow-light">Fence installation — Raleigh, Cary, Wake Forest</p>
-    <h1>A straight line,<br>quoted in writing.</h1>
+    <h1 id="hero-h">A straight line,<br>quoted in writing.</h1>
     <button class="film-pill" data-open-drawer>Get a free estimate</button>
   </div>
   <p class="scene-caption">Cedar privacy at dusk, Raleigh — sample demo photography</p>
@@ -90,10 +91,10 @@
 <section class="catalogue rail-section" aria-labelledby="rail-h">
   <h2 class="cat-heading" id="rail-h">Shop the collection</h2>
   <div class="rail">
-    <a class="rail-tile" href="#pricing" data-material="Wood"><span class="plinth"><img src="assets/plinth-cedar.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Cedar wood privacy fence panel on cream"></span><span class="cap-title">Wood privacy</span><span class="cap-meta">Cedar boards</span></a>
-    <a class="rail-tile bento-feature" href="#pricing" data-material="Vinyl"><span class="plinth"><img src="assets/plinth-vinyl.jpg" width="800" height="800" loading="lazy" decoding="async" alt="White vinyl privacy fence panel on cream"></span><span class="cap-title">Vinyl privacy</span><span class="cap-meta">Low maintenance</span></a>
-    <a class="rail-tile" href="#pricing" data-material="Aluminum"><span class="plinth"><img src="assets/plinth-aluminum.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Black aluminum ornamental fence on cream"></span><span class="cap-title">Aluminum</span><span class="cap-meta">Ornamental pickets</span></a>
-    <a class="rail-tile" href="#pricing" data-material="Chain link"><span class="plinth"><img src="assets/plinth-chainlink.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Galvanized chain link fence on cream"></span><span class="cap-title">Chain link</span><span class="cap-meta">Galvanized mesh</span></a>
+    <a class="rail-tile" href="#pricing" data-material="Wood"><span class="plinth"><img src="assets/plinth-cedar.jpg" width="800" height="800" loading="lazy" decoding="async" alt="" aria-hidden="true"></span><span class="cap-title">Wood privacy</span><span class="cap-meta">Cedar boards</span></a>
+    <a class="rail-tile bento-feature" href="#pricing" data-material="Vinyl"><span class="plinth"><img src="assets/plinth-vinyl.jpg" width="800" height="800" loading="lazy" decoding="async" alt="" aria-hidden="true"></span><span class="cap-title">Vinyl privacy</span><span class="cap-meta">Low maintenance</span></a>
+    <a class="rail-tile" href="#pricing" data-material="Aluminum"><span class="plinth"><img src="assets/plinth-aluminum.jpg" width="800" height="800" loading="lazy" decoding="async" alt="" aria-hidden="true"></span><span class="cap-title">Aluminum</span><span class="cap-meta">Ornamental pickets</span></a>
+    <a class="rail-tile" href="#pricing" data-material="Chain link"><span class="plinth"><img src="assets/plinth-chainlink.jpg" width="800" height="800" loading="lazy" decoding="async" alt="" aria-hidden="true"></span><span class="cap-title">Chain link</span><span class="cap-meta">Galvanized mesh</span></a>
   </div>
 </section>
 
@@ -123,25 +124,25 @@
   </div>
   <div class="price-grid">
     <article class="plinth-card">
-      <div class="plinth"><img src="assets/plinth-cedar.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Cedar wood privacy fence panel"></div>
+      <div class="plinth"><img src="assets/plinth-cedar.jpg" width="800" height="800" loading="lazy" decoding="async" alt="" aria-hidden="true"></div>
       <h3 class="cap-title">Wood privacy</h3><p class="cap-meta">Backyards, pets, privacy</p><p class="price-line"><span>From</span><strong>$8,450</strong></p>
       <dl class="spec-rows spec-small"><div><dt>Lifespan</dt><dd>15–20 years</dd></div><div><dt>Upkeep</dt><dd>Stain or seal, 2–3 years</dd></div><div><dt>Repair</dt><dd>Panel by panel</dd></div></dl>
       <button class="btn btn-navy" data-open-drawer data-material="Wood">Estimate my wood fence</button>
     </article>
     <article class="plinth-card is-selected">
-      <div class="plinth"><img src="assets/plinth-vinyl.jpg" width="800" height="800" loading="lazy" decoding="async" alt="White vinyl privacy fence panel"></div>
+      <div class="plinth"><img src="assets/plinth-vinyl.jpg" width="800" height="800" loading="lazy" decoding="async" alt="" aria-hidden="true"></div>
       <p class="price-tag">Most chosen</p><h3 class="cap-title">Vinyl privacy</h3><p class="cap-meta">Low maintenance, clean finish</p><p class="price-line"><span>From</span><strong>$12,359</strong></p>
       <dl class="spec-rows spec-small"><div><dt>Lifespan</dt><dd>20–30 years</dd></div><div><dt>Upkeep</dt><dd>Occasional washing</dd></div><div><dt>Finish</dt><dd>Never needs staining</dd></div></dl>
       <button class="btn btn-navy" data-open-drawer data-material="Vinyl">Estimate my vinyl fence</button>
     </article>
     <article class="plinth-card">
-      <div class="plinth"><img src="assets/plinth-aluminum.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Black aluminum ornamental fence"></div>
+      <div class="plinth"><img src="assets/plinth-aluminum.jpg" width="800" height="800" loading="lazy" decoding="async" alt="" aria-hidden="true"></div>
       <h3 class="cap-title">Aluminum ornamental</h3><p class="cap-meta">Front yards and pools</p><p class="price-line"><span>From</span><strong>$14,900</strong></p>
       <dl class="spec-rows spec-small"><div><dt>Lifespan</dt><dd>30+ years</dd></div><div><dt>Upkeep</dt><dd>Minimal care</dd></div><div><dt>Design</dt><dd>Open sight lines</dd></div></dl>
       <button class="btn btn-navy" data-open-drawer data-material="Aluminum">Estimate my aluminum fence</button>
     </article>
     <article class="plinth-card">
-      <div class="plinth"><img src="assets/plinth-chainlink.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Galvanized chain link fence"></div>
+      <div class="plinth"><img src="assets/plinth-chainlink.jpg" width="800" height="800" loading="lazy" decoding="async" alt="" aria-hidden="true"></div>
       <h3 class="cap-title">Chain link</h3><p class="cap-meta">Pets, yards, boundaries</p><p class="price-line"><span>From</span><strong>$4,650</strong></p>
       <dl class="spec-rows spec-small"><div><dt>Lifespan</dt><dd>15–20 years</dd></div><div><dt>Upkeep</dt><dd>Lowest upfront cost</dd></div><div><dt>Finish</dt><dd>Galvanized or coated</dd></div></dl>
       <button class="btn btn-navy" data-open-drawer data-material="Chain link">Estimate my chain link fence</button>
@@ -185,9 +186,9 @@
   <div class="cat-head"><h2 id="areas-h">Service areas</h2>
   <p class="serif">Measured on your property line in all three — HOA rules checked before we quote.</p></div>
   <div class="area-grid">
-    <article class="area-tile bento-feature"><div class="plinth"><img src="assets/gallery-vinyl.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Vinyl privacy fence in a Raleigh backyard"></div><h3 class="cap-title">Raleigh, NC</h3><p class="cap-meta">Privacy, pool, gate repair</p></article>
-    <article class="area-tile"><div class="plinth"><img src="assets/gallery-cedar.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Cedar privacy fence in a Cary backyard"></div><h3 class="cap-title">Cary, NC</h3><p class="cap-meta">HOA-friendly privacy</p></article>
-    <article class="area-tile"><div class="plinth"><img src="assets/gallery-aluminum.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Aluminum ornamental fence in Wake Forest"></div><h3 class="cap-title">Wake Forest, NC</h3><p class="cap-meta">Garden, pool, privacy</p></article>
+    <article class="area-tile bento-feature"><div class="plinth"><img src="assets/gallery-vinyl.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="" aria-hidden="true"></div><h3 class="cap-title">Raleigh, NC</h3><p class="cap-meta">Privacy, pool, gate repair</p></article>
+    <article class="area-tile"><div class="plinth"><img src="assets/gallery-cedar.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="" aria-hidden="true"></div><h3 class="cap-title">Cary, NC</h3><p class="cap-meta">HOA-friendly privacy</p></article>
+    <article class="area-tile"><div class="plinth"><img src="assets/gallery-aluminum.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="" aria-hidden="true"></div><h3 class="cap-title">Wake Forest, NC</h3><p class="cap-meta">Garden, pool, privacy</p></article>
     <div class="area-note bento-note"><span class="bento-note-num">3</span><span class="cap-title">Towns measured</span><span class="cap-meta">HOA rules checked before we quote</span></div>
   </div>
   <p class="quiet-note">Nearby community? <button class="under-link under-link-dark" data-open-drawer>Ask in the estimate form</button></p>
@@ -205,6 +206,7 @@
     <button class="filter" aria-pressed="false" data-filter="chain">Chain link</button>
     <button class="filter" aria-pressed="false" data-filter="gate">Gate</button>
   </div>
+  <p class="visually-hidden" id="galleryStatus" role="status" aria-live="polite"></p>
   <div class="gallery-grid">
     <figure class="tile tile-wide" data-type="vinyl"><img data-parallax="0.03" src="assets/gallery-vinyl.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Vinyl privacy fence in a Raleigh backyard"><figcaption><span class="cap-title">Vinyl privacy</span><span class="cap-meta">Raleigh, NC</span></figcaption></figure>
     <figure class="tile" data-type="wood"><img data-parallax="0.03" src="assets/gallery-cedar.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Cedar wood privacy fence in Cary"><figcaption><span class="cap-title">Cedar privacy</span><span class="cap-meta">Cary, NC</span></figcaption></figure>
@@ -232,12 +234,12 @@
   <div class="cat-head"><h2 id="faq-h">Questions</h2>
   <p class="serif">Price, permits and timing — answered before you pick up the phone. Still unsure? <button class="under-link under-link-dark" data-open-drawer>Send a yard photo</button></p></div>
   <div class="accordion" id="accordion">
-    <div class="acc-item is-open"><button class="acc-btn" aria-expanded="true"><span>How much does a new fence cost?</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="acc-panel"><div><p class="serif">Most projects start from the catalogue figures — wood from $8,450, vinyl from $12,359. Your written quote after the free on-site estimate is the exact price, no hidden fees.</p></div></div></div>
-    <div class="acc-item"><button class="acc-btn" aria-expanded="false"><span>Is the estimate really free?</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="acc-panel"><div><p class="serif">Yes. We measure, talk options and leave a written quote. No pressure and no obligation to book.</p></div></div></div>
-    <div class="acc-item"><button class="acc-btn" aria-expanded="false"><span>How long does installation take?</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="acc-panel"><div><p class="serif">Most residential fences install in one to two days once materials arrive. Your quote includes the schedule in writing.</p></div></div></div>
-    <div class="acc-item"><button class="acc-btn" aria-expanded="false"><span>Do I need a permit?</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="acc-panel"><div><p class="serif">Some towns and HOAs require approval. We help with required local permits before installation day.</p></div></div></div>
-    <div class="acc-item"><button class="acc-btn" aria-expanded="false"><span>Can you repair my existing fence or gate?</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="acc-panel"><div><p class="serif">Yes — gate repair, leaning posts and damaged sections. Send a photo in the estimate form and we will quote the fix.</p></div></div></div>
-    <div class="acc-item"><button class="acc-btn" aria-expanded="false"><span>Which areas do you serve?</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="acc-panel"><div><p class="serif">Raleigh, Cary and Wake Forest, plus nearby communities. Add your address in the estimate form and we will confirm.</p></div></div></div>
+    <div class="acc-item is-open"><h3 class="acc-heading"><button class="acc-btn" id="faq-btn-1" aria-expanded="true" aria-controls="faq-panel-1"><span>How much does a new fence cost?</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3><div class="acc-panel" id="faq-panel-1" role="region" aria-labelledby="faq-btn-1"><div><p class="serif">Most projects start from the catalogue figures — wood from $8,450, vinyl from $12,359. Your written quote after the free on-site estimate is the exact price, no hidden fees.</p></div></div></div>
+    <div class="acc-item"><h3 class="acc-heading"><button class="acc-btn" id="faq-btn-2" aria-expanded="false" aria-controls="faq-panel-2"><span>Is the estimate really free?</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3><div class="acc-panel" id="faq-panel-2" role="region" aria-labelledby="faq-btn-2"><div><p class="serif">Yes. We measure, talk options and leave a written quote. No pressure and no obligation to book.</p></div></div></div>
+    <div class="acc-item"><h3 class="acc-heading"><button class="acc-btn" id="faq-btn-3" aria-expanded="false" aria-controls="faq-panel-3"><span>How long does installation take?</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3><div class="acc-panel" id="faq-panel-3" role="region" aria-labelledby="faq-btn-3"><div><p class="serif">Most residential fences install in one to two days once materials arrive. Your quote includes the schedule in writing.</p></div></div></div>
+    <div class="acc-item"><h3 class="acc-heading"><button class="acc-btn" id="faq-btn-4" aria-expanded="false" aria-controls="faq-panel-4"><span>Do I need a permit?</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3><div class="acc-panel" id="faq-panel-4" role="region" aria-labelledby="faq-btn-4"><div><p class="serif">Some towns and HOAs require approval. We help with required local permits before installation day.</p></div></div></div>
+    <div class="acc-item"><h3 class="acc-heading"><button class="acc-btn" id="faq-btn-5" aria-expanded="false" aria-controls="faq-panel-5"><span>Can you repair my existing fence or gate?</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3><div class="acc-panel" id="faq-panel-5" role="region" aria-labelledby="faq-btn-5"><div><p class="serif">Yes — gate repair, leaning posts and damaged sections. Send a photo in the estimate form and we will quote the fix.</p></div></div></div>
+    <div class="acc-item"><h3 class="acc-heading"><button class="acc-btn" id="faq-btn-6" aria-expanded="false" aria-controls="faq-panel-6"><span>Which areas do you serve?</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3><div class="acc-panel" id="faq-panel-6" role="region" aria-labelledby="faq-btn-6"><div><p class="serif">Raleigh, Cary and Wake Forest, plus nearby communities. Add your address in the estimate form and we will confirm.</p></div></div></div>
   </div>
 </section>
 
@@ -254,27 +256,29 @@
 </main>
 
 <footer class="site-footer">
+  <h2 class="visually-hidden">OakLine Fence — contact and site links</h2>
   <div class="footer-top">
-    <button class="footer-region" data-open-drawer>Raleigh · Cary · Wake Forest</button>
+    <button class="footer-region" data-open-drawer aria-label="Get a free estimate in Raleigh, Cary or Wake Forest">Raleigh · Cary · Wake Forest</button>
     <button class="back-top" id="backTop" aria-label="Back to top"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
   </div>
   <div class="footer-cols">
-    <nav aria-label="Footer navigate"><a href="#pricing">Materials</a><a href="#gallery">Recent installs</a><a href="#process">How it works</a><a href="#reviews">Homeowners</a><a href="#faq">Questions</a></nav>
+    <nav aria-label="Footer"><a href="#pricing">Materials</a><a href="#gallery">Recent installs</a><a href="#process">How it works</a><a href="#reviews">Homeowners</a><a href="#faq">Questions</a></nav>
     <nav aria-label="Footer services"><a href="#pricing" data-material="Wood">Wood privacy</a><a href="#pricing" data-material="Vinyl">Vinyl privacy</a><a href="#pricing" data-material="Aluminum">Aluminum ornamental</a><a href="#pricing" data-material="Chain link">Chain link</a><a href="#gallery">Gate repair</a></nav>
-    <div class="footer-contact"><a href="tel:+19195550142">(919) 555-0142</a><a href="mailto:hello@oaklinefence.example">hello@oaklinefence.example</a><span>Mon–Fri, 8am–6pm</span></div>
+    <address class="footer-contact"><a href="tel:+19195550142">(919) 555-0142</a><a href="mailto:hello@oaklinefence.example">hello@oaklinefence.example</a><span>Mon–Fri, 8am–6pm</span></address>
   </div>
   <div class="footer-meta"><span>© <span id="year"></span> OakLine Fence. Demo website — sample prices, reviews and photos to be swapped with client facts at launch.</span></div>
 </footer>
 
 <!-- ESTIMATE DRAWER -->
 <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-describedby="drawerDesc" aria-hidden="true">
+  <p class="visually-hidden" id="drawerDesc">Four-step estimate request: your fence, your property, how we reach you, then a summary to check before sending.</p>
   <div class="drawer-head">
     <button type="button" class="drawer-back" id="backBtn" aria-label="Back to previous step" hidden><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
     <h2 id="drawerTitle" tabindex="-1">Your fence</h2>
     <button type="button" class="drawer-close" id="drawerClose" aria-label="Close estimate form"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
   </div>
-  <ol class="step-status" id="stepStatus" aria-label="Estimate progress">
+  <ol class="step-status" id="stepStatus" role="list" aria-label="Estimate progress">
     <li data-step="1" data-label="Your fence" class="is-current">Your fence<em>In progress</em></li>
     <li data-step="2" data-label="Your property">Your property<em>Pending</em></li>
     <li data-step="3" data-label="How we reach you">How we reach you<em>Pending</em></li>
@@ -283,16 +287,16 @@
 
   <form id="estimateForm" novalidate>
     <section class="form-step is-active" data-step="1" aria-label="Step 1, your fence">
-      <fieldset><legend>What do you need? <span class="req" aria-hidden="true">*</span></legend>
-        <p class="help">So we bring the right crew and materials.</p>
-        <div class="chips" data-group="project" role="radiogroup">
+      <fieldset><legend id="legend-project">What do you need? <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></legend>
+        <p class="help" id="help-project">So we bring the right crew and materials.</p>
+        <div class="chips" data-group="project" role="radiogroup" aria-labelledby="legend-project" aria-describedby="help-project error-project" aria-required="true">
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="New installation">New installation</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Repair">Repair</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Replace existing">Replace existing</button>
         </div><p class="error" id="error-project" data-error="project" role="alert" hidden></p></fieldset>
-      <fieldset><legend>Fence type <span class="req" aria-hidden="true">*</span></legend>
-        <p class="help">Not sure? Pick “Not sure yet” — we help you choose at the estimate.</p>
-        <div class="chips" data-group="material" role="radiogroup">
+      <fieldset><legend id="legend-material">Fence type <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></legend>
+        <p class="help" id="help-material">Not sure? Pick “Not sure yet” — we help you choose at the estimate.</p>
+        <div class="chips" data-group="material" role="radiogroup" aria-labelledby="legend-material" aria-describedby="help-material error-material" aria-required="true">
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Wood">Wood</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Vinyl">Vinyl</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Aluminum">Aluminum</button>
@@ -300,64 +304,64 @@
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Gate repair">Gate repair</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Not sure yet">Not sure yet</button>
         </div><p class="error" id="error-material" data-error="material" role="alert" hidden></p></fieldset>
-      <fieldset><legend>Property type <span class="req" aria-hidden="true">*</span></legend>
-        <p class="help">Commercial jobs are quoted differently.</p>
-        <div class="chips" data-group="property" role="radiogroup">
+      <fieldset><legend id="legend-property">Property type <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></legend>
+        <p class="help" id="help-property">Commercial jobs are quoted differently.</p>
+        <div class="chips" data-group="property" role="radiogroup" aria-labelledby="legend-property" aria-describedby="help-property error-property" aria-required="true">
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Residential">Residential</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Commercial">Commercial</button>
         </div><p class="error" id="error-property" data-error="property" role="alert" hidden></p></fieldset>
     </section>
 
     <section class="form-step" data-step="2" aria-label="Step 2, your property" hidden>
-      <div class="field"><label for="address">Street address &amp; ZIP <span class="req" aria-hidden="true">*</span></label>
-        <input id="address" name="address" type="text" autocomplete="street-address" aria-required="true" aria-describedby="help-address error-address" placeholder="e.g. 123 Oak Street, Raleigh, NC 27601">
+      <div class="field"><label for="address">Street address &amp; ZIP <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label>
+        <input id="address" name="address" type="text" autocomplete="street-address" required aria-describedby="help-address error-address" placeholder="e.g. 123 Oak Street, Raleigh, NC 27601">
         <p class="help" id="help-address">So we can measure your fence line and check permits.</p>
         <p class="error" id="error-address" data-error="address" role="alert" hidden></p></div>
-      <fieldset><legend>Approximate length <span class="optional">(optional)</span></legend>
-        <p class="help">A rough guess is fine — we measure on site.</p>
-        <div class="chips" data-group="length" role="radiogroup">
+      <fieldset><legend id="legend-length">Approximate length <span class="optional">(optional)</span></legend>
+        <p class="help" id="help-length">A rough guess is fine — we measure on site.</p>
+        <div class="chips" data-group="length" role="radiogroup" aria-labelledby="legend-length" aria-describedby="help-length">
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Under 50 ft">Under 50 ft</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="50–100 ft">50–100 ft</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="100–150 ft">100–150 ft</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="150 ft+">150 ft+</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Not sure">Not sure</button>
         </div></fieldset>
-      <fieldset><legend>Timeline <span class="optional">(optional)</span></legend>
-        <p class="help">Helps us schedule honestly.</p>
-        <div class="chips" data-group="timing" role="radiogroup">
+      <fieldset><legend id="legend-timing">Timeline <span class="optional">(optional)</span></legend>
+        <p class="help" id="help-timing">Helps us schedule honestly.</p>
+        <div class="chips" data-group="timing" role="radiogroup" aria-labelledby="legend-timing" aria-describedby="help-timing">
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="As soon as possible">As soon as possible</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Within a month">Within a month</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Just researching">Just researching</button>
         </div></fieldset>
       <div class="field"><span class="field-label" id="photoLabel">Photo of your yard <span class="optional">(optional)</span></span>
-        <p class="help">A photo helps us quote faster and bring the right materials. No photo? No problem — we measure on site.</p>
+        <p class="help" id="help-photo">A photo helps us quote faster and bring the right materials. No photo? No problem — we measure on site.</p>
         <label class="dropzone" id="dropzone" for="photo">
           <svg class="icon icon-drop" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span id="dropzoneText">Add a photo — JPG or PNG, up to 10 MB</span>
           <img width="1200" height="900" loading="lazy" decoding="async" id="photoPreview" alt="Your yard photo preview" hidden>
         </label>
-        <input id="photo" name="photo" type="file" accept="image/jpeg,image/png" class="visually-hidden" aria-labelledby="photoLabel" aria-describedby="error-photo">
+        <input id="photo" name="photo" type="file" accept="image/jpeg,image/png" class="visually-hidden" aria-labelledby="photoLabel" aria-describedby="help-photo error-photo">
         <button type="button" class="text-btn" id="photoRemove" hidden>Remove photo</button>
         <p class="error" id="error-photo" data-error="photo" role="alert" hidden></p></div>
     </section>
 
     <section class="form-step" data-step="3" aria-label="Step 3, how we reach you" hidden>
-      <div class="field"><label for="name">Full name <span class="req" aria-hidden="true">*</span></label>
-        <input id="name" name="name" type="text" autocomplete="name" aria-required="true" aria-describedby="help-name error-name" placeholder="e.g. Jordan Smith">
+      <div class="field"><label for="name">Full name <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label>
+        <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="help-name error-name" placeholder="e.g. Jordan Smith">
         <p class="help" id="help-name">So we know who to ask for.</p><p class="error" id="error-name" data-error="name" role="alert" hidden></p></div>
-      <div class="field"><label for="phone">Phone number <span class="req" aria-hidden="true">*</span></label>
-        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-required="true" aria-describedby="help-phone error-phone" placeholder="(919) 555-0100">
+      <div class="field"><label for="phone">Phone number <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="help-phone error-phone" placeholder="(919) 555-0100">
         <p class="help" id="help-phone">Include area code — e.g. (919) for Raleigh. Only about your estimate.</p><p class="error" id="error-phone" data-error="phone" role="alert" hidden></p></div>
-      <div class="field"><label for="email">Email address <span class="req" aria-hidden="true">*</span></label>
-        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" aria-required="true" aria-describedby="help-email error-email" placeholder="you@example.com">
+      <div class="field"><label for="email">Email address <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required aria-describedby="help-email error-email" placeholder="you@example.com">
         <p class="help" id="help-email">Your written quote and confirmation go here.</p><p class="error" id="error-email" data-error="email" role="alert" hidden></p></div>
-      <fieldset><legend>Preferred contact <span class="req" aria-hidden="true">*</span></legend>
-        <p class="help">We reply the way you prefer.</p>
-        <div class="chips" data-group="contact" role="radiogroup">
+      <fieldset><legend id="legend-contact">Preferred contact <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></legend>
+        <p class="help" id="help-contact">We reply the way you prefer.</p>
+        <div class="chips" data-group="contact" role="radiogroup" aria-labelledby="legend-contact" aria-describedby="help-contact error-contact" aria-required="true">
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Call">Call</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Text">Text</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Email">Email</button>
         </div><p class="error" id="error-contact" data-error="contact" role="alert" hidden></p></fieldset>
-      <label class="consent"><input type="checkbox" id="consent" name="consent" aria-required="true" aria-describedby="error-consent">
+      <label class="consent"><input type="checkbox" id="consent" name="consent" required aria-describedby="error-consent">
         <span>I agree OakLine Fence may contact me about my estimate. No spam, no pressure — only about this request.</span></label>
       <p class="error" id="error-consent" data-error="consent" role="alert" hidden></p>
     </section>

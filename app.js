@@ -92,6 +92,21 @@ window.addEventListener("scroll", () => {
   lastY = y;
 }, { passive: true });
 
+/* ---------- Scrollspy: aria-current on nav section links ---------- */
+if ("IntersectionObserver" in window) {
+  const spyLinks = $$('.main-nav .nav-link[href^="#"], .mobile-menu a[href^="#"]');
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      spyLinks.forEach((a) => {
+        if (a.getAttribute("href") === "#" + e.target.id) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  ["pricing", "reviews", "faq", "areas", "gallery", "process"].forEach((id) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+}
+
 /* ---------- Hero video: reduced motion holds the poster ---------- */
 const heroVideo = $("video.scene-media");
 if (heroVideo && !reduceMotion.matches && fineHover.matches) {
@@ -104,6 +119,8 @@ $$(".filter").forEach((btn) => {
   btn.addEventListener("click", () => {
     $$(".filter").forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
     const f = btn.dataset.filter;
+    const shown = $$(".tile").filter((t) => f === "all" || t.dataset.type === f).length;
+    $("#galleryStatus").textContent = "Showing " + shown + (shown === 1 ? " fence" : " fences") + (f === "all" ? "" : " of type " + btn.textContent.trim()) + ".";
     $(".gallery-grid").classList.toggle("is-filtered", f !== "all");
     $$(".tile").forEach((t) => {
       const show = f === "all" || t.dataset.type === f;
@@ -195,6 +212,7 @@ function preselectMaterial(material) {
     c.classList.toggle("is-selected", c.dataset.value === material);
     c.setAttribute("aria-checked", String(c.dataset.value === material));
   });
+  syncChipTabindex($('[data-group="material"]'));
 }
 $$("[data-material]").forEach((el) => {
   el.addEventListener("click", () => preselectMaterial(el.dataset.material));
@@ -240,14 +258,32 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-/* Chips */
+/* Chips: radiogroup pattern — roving tabindex, arrows/Home/End move + select */
+function syncChipTabindex(group) {
+  const chips = $$(".chip", group);
+  const sel = chips.findIndex((c) => c.classList.contains("is-selected"));
+  chips.forEach((c, i) => { c.tabIndex = i === (sel >= 0 ? sel : 0) ? 0 : -1; });
+}
 $$(".chips").forEach((group) => {
+  syncChipTabindex(group);
+  group.addEventListener("keydown", (e) => {
+    const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"];
+    if (!keys.includes(e.key)) return;
+    const chips = $$(".chip", group).filter((c) => !c.disabled);
+    const i = chips.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const next = e.key === "Home" ? 0 : e.key === "End" ? chips.length - 1
+      : (i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1) + chips.length) % chips.length;
+    chips[next].focus(); chips[next].click();
+  });
   $$(".chip", group).forEach((chip) => {
     chip.addEventListener("click", () => {
       const optional = ["length", "timing"].includes(group.dataset.group);
       const deselect = optional && chip.classList.contains("is-selected");
       $$(".chip", group).forEach((c) => { const on = !deselect && c === chip; c.classList.toggle("is-selected", on); c.setAttribute("aria-checked", String(on)); });
       state[group.dataset.group] = deselect ? "" : chip.dataset.value;
+      syncChipTabindex(group);
       hideError(group.dataset.group);
     });
   });
@@ -301,7 +337,7 @@ function focusFirstError() {
   const err = $(".form-step.is-active .error:not([hidden])", drawer);
   if (!err) return;
   const key = err.dataset.error;
-  const target = document.getElementById(key) || $('[data-group="' + key + '"] .chip', drawer);
+  const target = document.getElementById(key) || $('[data-group="' + key + '"] .chip[tabindex="0"]', drawer) || $('[data-group="' + key + '"] .chip', drawer);
   if (target) { target.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }); setTimeout(() => target.focus({ preventScroll: true }), reduceMotion.matches ? 0 : 250); }
 }
 function validateStep(n) {
@@ -343,7 +379,7 @@ function summaryHTML(editable) {
     "<div><dt>" + esc(k) + "</dt><dd>" + esc(v || "—") + "</dd></div>").join("");
   const block = (title, stepNo, pairs) =>
     '<div class="summary-block"><header><h3>' + title + "</h3>" +
-    (editable ? '<button type="button" class="edit-btn" data-edit="' + stepNo + '">Edit</button>' : "") +
+    (editable ? '<button type="button" class="edit-btn" data-edit="' + stepNo + '" aria-label="Edit ' + title.toLowerCase() + '">Edit</button>' : "") +
     "</header><dl>" + rows(pairs) + "</dl></div>";
   return block("Your fence", 1, [["Project", state.project], ["Fence type", state.material], ["Property", state.property]]) +
     block("Your property", 2, [["Address", state.address], ["Length", state.length || "Not specified"],
@@ -361,6 +397,7 @@ function resetForm() {
   $$("input, .chip, #photoRemove", drawer).forEach((el) => { el.disabled = false; });
   Object.keys(state).forEach((k) => state[k] = "");
   $$(".chip", drawer).forEach((c) => { c.classList.remove("is-selected"); c.setAttribute("aria-checked", "false"); });
+  $$(".chips", drawer).forEach(syncChipTabindex);
   ["address", "name", "phone", "email"].forEach((id) => $("#" + id).value = "");
   $("#consent").checked = false;
   clearPhoto();
@@ -391,7 +428,7 @@ function goToStep(n, moveFocus) {
     if (current) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
     const label = li.dataset.label;
     li.innerHTML = (done && n !== 5
-      ? '<button type="button" data-goto="' + s + '">' + label + "</button>"
+      ? '<button type="button" data-goto="' + s + '" aria-label="Go back to step ' + s + ": " + label + ' (done)">' + label + "</button>"
       : label) + "<em>" + (done ? "Done" : current ? "In progress" : "Pending") + "</em>";
   });
   /* Back icon lives in header, steps 2-4 only — never step 1, not on receipt */
