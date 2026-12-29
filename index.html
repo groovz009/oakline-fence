@@ -292,6 +292,7 @@
   </ol>
 
   <form id="estimateForm" novalidate>
+    <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Company website<input id="companyWebsite" name="company_website" type="text" tabindex="-1" autocomplete="off"></label></div>
     <section class="form-step is-active" data-step="1" aria-label="Step 1, your fence">
       <fieldset><legend id="legend-project">What do you need? <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></legend>
         <p class="help" id="help-project">So we bring the right crew and materials.</p>
@@ -340,7 +341,7 @@
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="Just researching">Just researching</button>
         </div></fieldset>
       <div class="field"><span class="field-label" id="photoLabel">Photo of your yard <span class="optional">(optional)</span></span>
-        <p class="help" id="help-photo">A photo helps us quote faster and bring the right materials. No photo? No problem — we measure on site.</p>
+        <p class="help" id="help-photo">Selecting a photo records its filename only for now — the photo itself is not uploaded. No photo? No problem — we measure on site.</p>
         <label class="dropzone" id="dropzone" for="photo">
           <svg class="icon icon-drop" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span id="dropzoneText">Add a photo — JPG or PNG, up to 10 MB</span>
           <img width="1200" height="900" loading="lazy" decoding="async" id="photoPreview" alt="Your yard photo preview" hidden>
@@ -382,9 +383,10 @@
       <h3 id="successTitle">Thanks — request received.</h3>
       <p id="successBody">We will contact you within 1 business day to schedule your free on-site estimate.</p>
       <div class="summary" id="successSummary"></div>
-      <p class="fineprint">Demo form: this submission was simulated in your browser and was not sent. See README for backend TODO.</p>
+      <p class="fineprint" id="successNote">Your request was sent.</p>
     </section>
 
+    <p class="error" id="submitError" role="alert" hidden></p>
     <div class="drawer-foot" id="drawerFoot">
       <button type="submit" class="btn btn-yellow btn-grow" id="nextBtn">Continue<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
       <p class="drawer-reassure">No spam, no pressure. We only contact you about your estimate.</p>

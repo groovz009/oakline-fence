@@ -258,7 +258,7 @@ if (!reduceMotion.matches && fineHover.matches) {
 const drawer = $("#drawer"), backdrop = $("#drawerBackdrop");
 const state = { project: "", material: "", property: "", length: "", timing: "",
                 address: "", name: "", phone: "", email: "", contact: "", photoName: "" };
-let step = 1, lastFocus = null, editingFromReview = false, sending = false;
+let step = 1, lastFocus = null, editingFromReview = false, sending = false, formStartedAt = Date.now();
 const stepTitles = { 1: "Your fence", 2: "Your property", 3: "How we reach you", 4: "Summary", 5: "Request received" };
 
 function preselectMaterial(material) {
@@ -275,6 +275,7 @@ $$("[data-material]").forEach((el) => {
 
 function openDrawer() {
   if (step === 5) resetForm();
+  formStartedAt = Date.now();
   lastFocus = document.activeElement;
   if ("inert" in drawer) drawer.inert = false;
   backdrop.hidden = false;
@@ -364,7 +365,7 @@ function handlePhoto(file) {
   preview.dataset.objectUrl = URL.createObjectURL(file);
   preview.src = preview.dataset.objectUrl;
   preview.hidden = false;
-  dropText.textContent = "Photo attached: " + file.name;
+  dropText.textContent = "Photo selected: " + file.name + " (filename only — not uploaded)";
   photoRemove.hidden = false;
 }
 photoInput.addEventListener("change", () => handlePhoto(photoInput.files[0]));
@@ -438,7 +439,7 @@ function summaryHTML(editable) {
     "</header><dl>" + rows(pairs) + "</dl></div>";
   return block("Your fence", 1, [["Project", state.project], ["Fence type", state.material], ["Property", state.property]]) +
     block("Your property", 2, [["Address", state.address], ["Length", state.length || "Not specified"],
-      ["Timeline", state.timing || "Not specified"], ["Photo", state.photoName ? "Photo attached" : "No photo"]]) +
+      ["Timeline", state.timing || "Not specified"], ["Photo", state.photoName ? state.photoName + " (filename only — not uploaded)" : "No photo"]]) +
     block("How we reach you", 3, [["Name", state.name], ["Phone", fmtPhone(state.phone)], ["Email", state.email],
       ["Preferred contact", state.contact]]);
 }
@@ -455,6 +456,8 @@ function resetForm() {
   $$(".chips", drawer).forEach(syncChipTabindex);
   ["address", "name", "phone", "email"].forEach((id) => $("#" + id).value = "");
   $("#consent").checked = false;
+  if ($("#companyWebsite")) $("#companyWebsite").value = "";
+  if ($("#submitError")) $("#submitError").hidden = true;
   clearPhoto();
   $$(".error", drawer).forEach((e) => e.hidden = true);
   editingFromReview = false;
@@ -504,24 +507,60 @@ $("#estimateForm").addEventListener("submit", (e) => {
     else goToStep(step + 1, true);
     return;
   }
-  /* Step 4: simulated submit (demo — no backend yet, see README) */
-  const btn = $("#nextBtn");
+  /* Step 4: real submit to /api/lead (HubSpot). 501 = backend not
+     configured yet -> clearly labelled simulated demo receipt.
+     Any other failure shows a retry message, never a receipt. */
+  const btn = $("#nextBtn"), submitError = $("#submitError");
   sending = true; drawer.setAttribute("aria-busy", "true");
   btn.disabled = true; $("#backBtn").disabled = true; $("#drawerClose").disabled = true;
   btn.textContent = "Sending…";
-  setTimeout(() => {
+  if (submitError) submitError.hidden = true;
+  const finishSending = () => {
     sending = false; drawer.removeAttribute("aria-busy");
     btn.disabled = false; $("#backBtn").disabled = false; $("#drawerClose").disabled = false;
+    btn.textContent = "Request Free Estimate";
+  };
+  const showReceipt = (demo) => {
     const first = state.name.split(" ")[0] || "there";
     const how = { Call: "call you", Text: "text you", Email: "email you" }[state.contact] || "contact you";
-    $("#successTitle").textContent = "Thanks, " + first + " — request received.";
-    $("#successBody").textContent =
-      "We will " + how + " within 1 business day to schedule your free on-site estimate for your " +
-      state.material.toLowerCase() + " fence. Your written quote follows the visit — no pressure, no hidden fees.";
+    $("#successTitle").textContent = demo
+      ? "Demo only — request not sent."
+      : "Thanks, " + first + " — request received.";
+    $("#successBody").textContent = demo
+      ? "This is a simulated demo receipt. The lead backend is not configured yet, so nothing was sent or stored. Once HubSpot is connected, this step sends your request for real."
+      : "We will " + how + " within 1 business day to schedule your free on-site estimate for your " +
+        state.material.toLowerCase() + " fence. Your written quote follows the visit — no pressure, no hidden fees.";
+    $("#successNote").textContent = demo
+      ? "Simulated in your browser — not sent. See HUBSPOT-SETUP.md to connect the real CRM."
+      : "Sent to OakLine. Photo note: only the photo filename was recorded — the photo itself was not uploaded.";
     $("#successSummary").innerHTML = summaryHTML(false);
     $$("input, .chip, #photoRemove", drawer).forEach((el) => { el.disabled = true; });
     goToStep(5, true);
-  }, 1100);
+  };
+  fetch("/api/lead", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...state,
+      consent: $("#consent").checked,
+      company_website: $("#companyWebsite") ? $("#companyWebsite").value : "",
+      startedAt: formStartedAt,
+      pageUri: window.location.href,
+    }),
+  }).then(async (res) => {
+    finishSending();
+    if (res.ok) return showReceipt(false);
+    if (res.status === 501) return showReceipt(true);
+    let msg = "Something went wrong sending your request. Please check your connection and tap Request Free Estimate to retry.";
+    try { const data = await res.json(); if (data && data.error) msg = data.error + " Please retry."; } catch {}
+    if (submitError) { submitError.textContent = msg; submitError.hidden = false; submitError.scrollIntoView({ block: "center" }); }
+  }).catch(() => {
+    finishSending();
+    if (submitError) {
+      submitError.textContent = "We could not reach the server. Please check your connection and tap Request Free Estimate to retry.";
+      submitError.hidden = false; submitError.scrollIntoView({ block: "center" });
+    }
+  });
 });
 if ("inert" in drawer) drawer.inert = true;
 goToStep(1);
@@ -544,7 +583,7 @@ const CHAT_ANSWERS = [
   [/wood|cedar|vinyl|aluminum|aluminium|chain|material|style/,
    "Four materials on this demo: wood privacy (from $8,450), vinyl privacy (from $12,359, most chosen), aluminum ornamental (from $14,900) and chain link (from $4,650). Not sure? Pick “Not sure yet” in the form."],
   [/gate|photo|picture|yard/,
-   "Gates are part of the estimate — mention yours in the form. You can also attach a yard photo in step 2; it helps us quote faster, but no photo is no problem, we measure on site."],
+   "Gates are part of the estimate — mention yours in the form. You can also select a yard photo in step 2 — for now only its filename is recorded, the photo itself is not uploaded. No photo is no problem, we measure on site."],
   [/phone|call|contact|email|human|person|agent/,
    "This is a demo assistant, not a live agent. The fastest real route is the free estimate form — replies come within 1 business day. Demo phone on this site: (919) 555-0142."],
   [/hi|hello|hey|morning|afternoon/,
