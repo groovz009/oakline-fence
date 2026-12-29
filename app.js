@@ -88,10 +88,7 @@ let lastY = window.scrollY;
 window.addEventListener("scroll", () => {
   const y = window.scrollY;
   siteHeader.classList.toggle("is-solid", y > window.innerHeight * 0.72);
-  if (!document.body.classList.contains("drawer-open")) {
-    siteHeader.classList.toggle("is-hidden", y > 240 && y > lastY + 4);
-    if (y < lastY - 4 || y <= 240) siteHeader.classList.remove("is-hidden");
-  }
+  siteHeader.classList.remove("is-hidden");
   lastY = y;
 }, { passive: true });
 

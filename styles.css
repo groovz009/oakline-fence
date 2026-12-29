@@ -527,3 +527,5 @@ legend,.field label,.field-label{font-family:"Bricolage Grotesque",sans-serif;fo
  .review{padding:var(--s6)}
 }
 @media(prefers-reduced-motion:reduce){.rail-tile img,.area-tile img,.bento-cell img{transition:none}}
+
+.site-header{transform:none!important;transition:none}
