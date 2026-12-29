@@ -792,3 +792,6 @@ main:focus{outline:none}
 .hero .scene-copy{gap:6px}
 .hero h1{margin-bottom:0}
 .hero-desc{margin-top:4px}
+
+.logo-svg{height:72px}
+@media(max-width:640px){.logo-svg{height:58px}}
