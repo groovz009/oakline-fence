@@ -54,6 +54,46 @@ function validate(body) {
   return { lead, errors };
 }
 
+/* Lead scoring/filter: serious vs smoke. 0-100, grade + owner SLA. */
+const SERVICE_ZIPS = new Set(["27511", "27513", "27518", "27519", "27587", "27571"]);
+function scoreLead(lead) {
+  const lines = [];
+  let score = 0;
+  const add = (pts, label) => { score += pts; lines.push((pts > 0 ? "+" : "") + pts + " " + label); };
+
+  if (lead.timing === "As soon as possible") add(25, "Timeline: as soon as possible");
+  else if (lead.timing === "Within a month") add(15, "Timeline: within a month");
+  else add(0, "Timeline: " + (lead.timing || "not specified"));
+
+  if (lead.length && lead.length !== "Not sure") add(15, "Length specified: " + lead.length);
+  else add(0, "Length not specified");
+
+  if (lead.material && lead.material !== "Not sure yet") add(10, "Material specified: " + lead.material);
+  else add(0, "Material not sure yet");
+
+  const zipMatch = lead.address.match(/\b(\d{5})(?:-\d{4})?\b/);
+  const zip = zipMatch ? zipMatch[1] : "";
+  const inArea = zip.startsWith("276") || SERVICE_ZIPS.has(zip);
+  if (inArea) add(20, "In service area ZIP " + zip + " (Raleigh/Cary/Wake Forest)");
+  else add(0, "OUT OF AREA ZIP " + (zip || "unknown"));
+
+  if (/^(?:1)?\d{10}$/.test(lead.phone.replace(/\D/g, ""))) add(10, "Valid phone");
+  if (lead.contact) add(5, "Preferred contact: " + lead.contact);
+  if (lead.photoName) add(10, "Photo attached: " + lead.photoName);
+  else add(0, "No photo");
+  if (lead.project === "New installation" || lead.project === "Replace existing") add(5, "Project: " + lead.project);
+  else add(0, "Project: " + lead.project);
+
+  score = Math.min(100, score);
+  const grade = score >= 70 ? "HOT" : score >= 40 ? "WARM" : "SMOKE";
+  const sla = grade === "HOT"
+    ? "Owner action: CALL within 1 hour (business hours)."
+    : grade === "WARM"
+      ? "Owner action: contact same business day."
+      : "Owner action: nurture by email, no urgent call." + (inArea ? "" : " Out of area — confirm travel before quoting.");
+  return { score, grade, sla, lines, inArea, zip };
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method not allowed." });
@@ -86,8 +126,13 @@ module.exports = async function handler(req, res) {
   }
 
   const parts = lead.name.split(/\s+/);
+  const scoring = scoreLead(lead);
   const message = [
-    "OakLine free estimate request",
+    "[" + scoring.grade + " " + scoring.score + "/100] OakLine free estimate request",
+    scoring.sla,
+    "Score breakdown:",
+    ...scoring.lines.map((l) => "  " + l),
+    "",
     "Project: " + lead.project,
     "Fence type: " + lead.material,
     "Property: " + lead.property,
@@ -128,7 +173,7 @@ module.exports = async function handler(req, res) {
       console.error("HubSpot submit failed", upstream.status, await upstream.text().catch(() => ""));
       return res.status(502).json({ ok: false, configured: true, error: "CRM submission failed. Please retry." });
     }
-    return res.status(200).json({ ok: true, configured: true });
+    return res.status(200).json({ ok: true, configured: true, grade: scoring.grade, score: scoring.score });
   } catch (err) {
     console.error("HubSpot submit error", err);
     return res.status(502).json({ ok: false, configured: true, error: "CRM submission failed. Please retry." });
