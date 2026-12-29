@@ -156,6 +156,40 @@ $$(".acc-item").forEach((item) => {
 $("#year").textContent = new Date().getFullYear();
 $("#backTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" }));
 
+/* Raleigh local time in footer */
+const raleighClock = $("#raleighClock");
+if (raleighClock) {
+  const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+  const tickClock = () => { raleighClock.textContent = fmt.format(new Date()) + " ET"; };
+  tickClock(); setInterval(tickClock, 30000);
+}
+
+/* Interactive footer wordmark: pointer-proximity wave (Emil: transform/color
+   only, fine pointer, reduced motion gets a still wordmark) */
+const wordmark = $(".footer-wordmark");
+if (wordmark && !reduceMotion.matches && fineHover.matches) {
+  const letters = $$("span", wordmark);
+  let wmTicking = false, wmX = 0;
+  wordmark.addEventListener("pointermove", (e) => {
+    wmX = e.clientX;
+    if (wmTicking) return;
+    wmTicking = true;
+    requestAnimationFrame(() => {
+      wmTicking = false;
+      letters.forEach((letter) => {
+        const r = letter.getBoundingClientRect();
+        const dist = Math.abs(wmX - (r.left + r.width / 2));
+        const lift = Math.max(0, 1 - dist / 220);
+        letter.style.setProperty("--lift", (lift * -14).toFixed(1) + "px");
+        letter.classList.toggle("is-lit", lift > 0.55);
+      });
+    });
+  });
+  wordmark.addEventListener("pointerleave", () => {
+    letters.forEach((letter) => { letter.style.removeProperty("--lift"); letter.classList.remove("is-lit"); });
+  });
+}
+
 /* ---------- Reveal on scroll ---------- */
 /* Reveal gate: marketing explanation only, once, subtle.
    Functional/reading sections (pricing, FAQ, reviews) appear instantly —

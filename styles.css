@@ -661,3 +661,31 @@ main:focus{outline:none}
  .plinth-card .cap-title,.plinth-card .cap-meta{min-height:0}
  .mega{display:none}
 }
+
+/* ===== Footer interactive wordmark (restored, refined) ===== */
+.footer-wordmark-wrap{margin-top:var(--s16);overflow:hidden}
+.footer-wordmark{display:flex;justify-content:space-between;width:100%;font-family:"Bricolage Grotesque",sans-serif;font-weight:500;font-size:clamp(52px,12.8vw,210px);line-height:.92;letter-spacing:-.02em;color:#fff;user-select:none;cursor:default}
+.footer-wordmark span{display:inline-block;transform:translateY(var(--lift,0px));transition:transform .35s var(--ease-out),color .25s var(--ease-out)}
+.footer-wordmark span:nth-child(-n+3){color:var(--yellow)}
+.footer-wordmark span.is-lit{color:var(--yellow)}
+.footer-wordmark span:nth-child(-n+3).is-lit{color:#fff}
+@media(hover:hover) and (pointer:fine){.footer-wordmark span:hover{color:var(--yellow)}.footer-wordmark span:nth-child(-n+3):hover{color:#fff}}
+.footer-clock{margin-top:var(--s4);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums}
+.footer-meta{margin-top:var(--s8)}
+@media(prefers-reduced-motion:reduce){.footer-wordmark span{transition:none;transform:none}}
+
+/* ===== Caption defects: tall/wide bento + gallery =====
+   Parallax scale(1.12) expands tall images ~6% past their box into the
+   caption strip. Taller strips + 12px gap + explicit row/stacking keep
+   label + sublabel fully clear at every span. */
+.gallery-grid:not(.is-filtered) .tile{isolation:isolate}
+.gallery-grid:not(.is-filtered) .tile img{inset:0 0 72px 0;height:calc(100% - 72px);z-index:0}
+.tile figcaption{grid-row:2;align-self:end;height:72px;min-height:72px;padding:12px 0 0;z-index:2}
+.bento-cell{isolation:isolate}
+.bento-cell img{inset:0 0 60px 0;height:calc(100% - 60px);z-index:0}
+.bento-cell figcaption{grid-row:2;align-self:end;height:60px;min-height:60px;padding:12px var(--s4) 0;align-items:flex-start;z-index:2}
+.gallery-grid.is-filtered .tile figcaption{height:auto;min-height:0}
+@media(max-width:640px){
+ .tile figcaption,.bento-cell figcaption{height:auto;min-height:0}
+ .bento-cell figcaption{padding:12px var(--s4) var(--s3)}
+}
