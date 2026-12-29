@@ -24,8 +24,8 @@ h1,h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;letter-spacin
 .site-header.is-solid{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line)}
 .site-header.is-hidden{transform:translateY(-100%)}
 .logo{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;flex:none}
-.logo-svg{width:252px;height:auto;display:block}
-@media(max-width:640px){.logo-svg{width:196px}}
+.logo-svg{width:176px;height:auto;display:block}
+@media(max-width:640px){.logo-svg{width:150px}}
 .main-nav{display:flex;gap:30px;margin-inline:auto;position:relative}.nav-item{position:static}
 .nav-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:15px;text-decoration:none;color:inherit}
 .nav-link .icon{transition:transform .2s var(--ease-out)}.nav-link[aria-expanded="true"] .icon{transform:rotate(180deg)}
