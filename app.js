@@ -597,6 +597,9 @@ chatFab.addEventListener("click", () => setChat(!chatOpen));
 $("#chatClose").addEventListener("click", () => setChat(false));
 $$("[data-chat-q]").forEach((b) => b.addEventListener("click", () => {
   $$("[data-chat-q]").forEach((x) => { x.classList.toggle("is-selected", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+  const quick = $(".chat-quick"), qlabel = $("#chatQuickLabel");
+  [quick, qlabel].forEach((el) => { if (el) { el.classList.add("is-gone"); setTimeout(() => { el.hidden = true; }, 260); } });
+  setTimeout(() => $("#chatInput")?.focus(), 280);
   chatAsk(b.textContent.trim());
 }));
 $("#chatForm").addEventListener("submit", (e) => {
