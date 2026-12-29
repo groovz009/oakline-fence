@@ -595,7 +595,10 @@ function setChat(open) {
 if ("inert" in chatPanel) chatPanel.inert = true;
 chatFab.addEventListener("click", () => setChat(!chatOpen));
 $("#chatClose").addEventListener("click", () => setChat(false));
-$$("[data-chat-q]").forEach((b) => b.addEventListener("click", () => chatAsk(b.textContent.trim())));
+$$("[data-chat-q]").forEach((b) => b.addEventListener("click", () => {
+  $$("[data-chat-q]").forEach((x) => { x.classList.toggle("is-selected", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+  chatAsk(b.textContent.trim());
+}));
 $("#chatForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const text = chatInput.value.trim();

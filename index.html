@@ -398,20 +398,24 @@
 </button>
 <section class="chat-panel" id="chatPanel" role="dialog" aria-modal="false" aria-labelledby="chatTitle" aria-describedby="chatDemoNote" hidden>
   <div class="chat-head">
-    <div>
+    <div class="chat-avatar" aria-hidden="true">O<span class="chat-status-dot"></span></div>
+    <div class="chat-head-copy">
+      <p class="chat-eyebrow">Ask OakLine</p>
       <h2 id="chatTitle">OakLine assistant</h2>
-      <p id="chatDemoNote">Demo assistant — answers from this site, not a live agent.</p>
+      <p id="chatDemoNote"><span class="chat-status">Demo assistant</span> Answers from this site, not a live agent.</p>
     </div>
     <button type="button" class="chat-close" id="chatClose" aria-label="Close chat">
       <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
     </button>
   </div>
   <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="Chat messages"></div>
-  <div class="chat-quick" aria-label="Quick questions">
-    <button type="button" data-chat-q="price">Price?</button>
-    <button type="button" data-chat-q="areas">Areas?</button>
-    <button type="button" data-chat-q="how long">How long?</button>
-    <button type="button" data-chat-q="free estimate">Free estimate</button>
+  <div class="chat-foot">
+  <p class="chat-quick-label" id="chatQuickLabel">Quick questions</p>
+  <div class="chat-quick" aria-labelledby="chatQuickLabel">
+    <button type="button" data-chat-q="price" aria-pressed="false">Price?</button>
+    <button type="button" data-chat-q="areas" aria-pressed="false">Areas?</button>
+    <button type="button" data-chat-q="how long" aria-pressed="false">How long?</button>
+    <button type="button" data-chat-q="free estimate" aria-pressed="false">Free estimate</button>
   </div>
   <form class="chat-form" id="chatForm">
     <label class="visually-hidden" for="chatInput">Ask about fences, prices or areas</label>
@@ -421,6 +425,8 @@
     </button>
   </form>
   <button type="button" class="btn btn-yellow chat-estimate" id="chatEstimate">Get free estimate</button>
+  <p class="chat-reassure">Free on-site measure · Written quote · Reply in 1 business day</p>
+  </div>
 </section>
 
 <script src="app.js"></script>
