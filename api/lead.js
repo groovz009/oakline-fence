@@ -157,6 +157,19 @@ module.exports = async function handler(req, res) {
       pageUri: lead.pageUri || req.headers.referer || "",
       pageName: "OakLine Fence — Free Estimate",
     },
+    legalConsentOptions: {
+      consent: {
+        consentToProcess: true,
+        text: "I agree OakLine Fence may contact me about my estimate, including an email confirmation.",
+        communications: [
+          {
+            value: true,
+            subscriptionTypeId: 2867645384,
+            text: "I agree to receive email about my estimate request.",
+          },
+        ],
+      },
+    },
   };
 
   try {
