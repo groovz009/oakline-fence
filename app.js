@@ -525,3 +525,94 @@ $("#estimateForm").addEventListener("submit", (e) => {
 });
 if ("inert" in drawer) drawer.inert = true;
 goToStep(1);
+
+/* ---------- Sticky chat: demo assistant ----------
+   Keyword answers from site facts only. No live agent is claimed;
+   the estimate drawer is the real next step. */
+const chatFab = $("#chatFab"), chatPanel = $("#chatPanel"), chatLog = $("#chatLog"),
+      chatInput = $("#chatInput");
+let chatOpen = false, chatGreeted = false;
+const CHAT_ANSWERS = [
+  [/price|cost|how much|quote|budget|\$/,
+   "Starting figures on this demo: wood privacy from $8,450, vinyl privacy from $12,359, aluminum ornamental from $14,900 and chain link from $4,650. Your written quote follows the free on-site measure — tap Get free estimate and we reply within 1 business day."],
+  [/area|where|serve|location|raleigh|cary|wake|town|near/,
+   "OakLine serves Raleigh, Cary and Wake Forest, plus nearby communities. Add your address in the estimate form and we will confirm."],
+  [/long|time|when|fast|soon|reply|respond|wait|schedule/,
+   "Every structured estimate request is answered within 1 business day, by your preferred contact. The on-site measure is free, and your written quote follows the visit."],
+  [/estimate|book|visit|measure|start|request|free/,
+   "The estimate is free and on site: tell us the fence, your property and how to reach you — about two minutes. Tap Get free estimate below to open the form."],
+  [/wood|cedar|vinyl|aluminum|aluminium|chain|material|style/,
+   "Four materials on this demo: wood privacy (from $8,450), vinyl privacy (from $12,359, most chosen), aluminum ornamental (from $14,900) and chain link (from $4,650). Not sure? Pick “Not sure yet” in the form."],
+  [/gate|photo|picture|yard/,
+   "Gates are part of the estimate — mention yours in the form. You can also attach a yard photo in step 2; it helps us quote faster, but no photo is no problem, we measure on site."],
+  [/phone|call|contact|email|human|person|agent/,
+   "This is a demo assistant, not a live agent. The fastest real route is the free estimate form — replies come within 1 business day. Demo phone on this site: (919) 555-0142."],
+  [/hi|hello|hey|morning|afternoon/,
+   "Hello — ask me about prices, areas or timing, or tap a quick question below."],
+];
+const CHAT_FALLBACK = "I am a demo assistant, so I only know this site: prices, areas, timing and the free estimate. Try a quick question below, or tap Get free estimate and a reply comes within 1 business day.";
+function chatAnswer(text) {
+  const t = text.toLowerCase();
+  const hit = CHAT_ANSWERS.find(([re]) => re.test(t));
+  return hit ? hit[1] : CHAT_FALLBACK;
+}
+function chatAdd(text, who) {
+  const div = document.createElement("div");
+  div.className = "chat-msg " + who;
+  div.textContent = text;
+  chatLog.appendChild(div);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  return div;
+}
+function chatAsk(text) {
+  chatAdd(text, "user");
+  const typing = chatAdd("•••", "bot typing");
+  setTimeout(() => {
+    typing.remove();
+    chatAdd(chatAnswer(text), "bot");
+  }, reduceMotion.matches ? 60 : 420);
+}
+function setChat(open) {
+  chatOpen = open;
+  chatFab.setAttribute("aria-expanded", String(open));
+  chatFab.setAttribute("aria-label", open ? "Close OakLine demo assistant chat" : "Open OakLine demo assistant chat");
+  if (open) {
+    chatPanel.hidden = false;
+    if ("inert" in chatPanel) chatPanel.inert = false;
+    requestAnimationFrame(() => chatPanel.classList.add("is-open"));
+    if (!chatGreeted) {
+      chatGreeted = true;
+      chatAdd("Hi, I am the OakLine demo assistant. Ask about prices, areas or timing — or tap Get free estimate when you are ready.", "bot");
+    }
+    setTimeout(() => chatInput.focus({ preventScroll: true }), reduceMotion.matches ? 30 : 180);
+  } else {
+    chatPanel.classList.remove("is-open");
+    if ("inert" in chatPanel) chatPanel.inert = true;
+    setTimeout(() => { if (!chatOpen) chatPanel.hidden = true; }, reduceMotion.matches ? 30 : 240);
+    chatFab.focus({ preventScroll: true });
+  }
+}
+if ("inert" in chatPanel) chatPanel.inert = true;
+chatFab.addEventListener("click", () => setChat(!chatOpen));
+$("#chatClose").addEventListener("click", () => setChat(false));
+$$("[data-chat-q]").forEach((b) => b.addEventListener("click", () => chatAsk(b.textContent.trim())));
+$("#chatForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = chatInput.value.trim();
+  if (!text) return;
+  chatInput.value = "";
+  chatAsk(text);
+});
+$("#chatEstimate").addEventListener("click", () => {
+  setChat(false);
+  openDrawer();
+});
+chatPanel.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.stopPropagation(); setChat(false); return; }
+  if (e.key !== "Tab") return;
+  const focusables = $$("button, input", chatPanel).filter((el) => el.getClientRects().length);
+  if (!focusables.length) return;
+  const first = focusables[0], last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
