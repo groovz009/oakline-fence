@@ -66,7 +66,7 @@ module.exports = async function handler(req, res) {
   if (!body || typeof body !== "object") return res.status(400).json({ ok: false, error: "Invalid payload." });
 
   /* Honeypot: real users never see/fill this field. */
-  if (clean(body.company_website, 200)) return res.status(422).json({ ok: false, error: "Submission rejected." });
+  if (clean(body.oak_hp_9x, 200)) return res.status(422).json({ ok: false, error: "Submission rejected." });
   /* Too-fast submit sanity (form opened timestamp from frontend). */
   const startedAt = Number(body.startedAt);
   if (Number.isFinite(startedAt) && startedAt > 0 && Date.now() - startedAt < 2500) {
