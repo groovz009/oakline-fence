@@ -23,8 +23,11 @@ h1,h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;letter-spacin
 .site-header{position:fixed;inset:0 0 auto 0;z-index:90;display:flex;align-items:center;gap:36px;padding:18px 40px;color:#fff;transition:background .25s var(--ease-out),color .25s var(--ease-out),transform .3s var(--ease-out)}
 .site-header.is-solid{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line)}
 .site-header.is-hidden{transform:translateY(-100%)}
-.logo{font-family:"Bricolage Grotesque",sans-serif;font-size:20px;font-weight:500;letter-spacing:.14em;text-decoration:none;white-space:nowrap}
-.logo-oak{color:var(--yellow)}.site-header.is-solid .logo-oak{color:var(--gold)}.logo-dot{color:var(--yellow)}
+.logo{display:inline-flex;align-items:center;gap:12px;font-family:"Bricolage Grotesque",sans-serif;font-size:24px;font-weight:800;letter-spacing:.06em;text-decoration:none;white-space:nowrap;color:var(--navy)}
+.logo-mark{width:58px;height:39px;flex:none}
+.logo-word{display:flex;flex-direction:column;line-height:.95}
+.logo-word small{font-family:Inter,sans-serif;font-size:9px;font-weight:700;letter-spacing:.62em;color:var(--navy);margin-top:3px}
+.logo-oak{color:var(--yellow)}
 .main-nav{display:flex;gap:30px;margin-inline:auto;position:relative}.nav-item{position:static}
 .nav-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:15px;text-decoration:none;color:inherit}
 .nav-link .icon{transition:transform .2s var(--ease-out)}.nav-link[aria-expanded="true"] .icon{transform:rotate(180deg)}
